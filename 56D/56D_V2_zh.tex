@@ -1,0 +1,488 @@
+\documentclass[11pt,a4paper,fontset=fandol,scheme=plain]{ctexart}
+\usepackage[a4paper,margin=23mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,fancyhdr,hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\definecolor{primary}{RGB}{22,62,110}
+\definecolor{accent}{RGB}{180,55,45}
+\definecolor{muted}{RGB}{90,98,110}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={不完美存储状态标记下的量子比特延迟最优读出：共用决策阈值的成立条件与失效边界},
+  pdfauthor={}
+}
+\theoremstyle{definition}
+\newtheorem{definition}{定义}
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}{命题}
+\newtheorem{corollary}{推论}
+\newtheorem{remark}{注记}
+\renewcommand{\abstractname}{摘要}\renewcommand{\refname}{参考文献}\renewcommand{\figurename}{图}\renewcommand{\tablename}{表}\renewcommand{\proofname}{证明}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{muted}不完美存储状态标记下的量子比特延迟最优读出}
+\fancyhead[R]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{\vspace{-12pt}\Large\bfseries 不完美存储状态标记下的量子比特延迟最优读出：\\共用决策阈值的成立条件与失效边界}
+\author{}
+\date{\small V2\quad 2026-12-29}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+量子比特沿两个正交轴之一编码一个符号。接收者必须先选择测量方式，随后才能得知编码轴和一条可能出错的存储状态标记。何时值得利用这条标记？我们将任意前端量子仪器的优化化为在按条件退极化系数排序的列表中选择两个切点。两轴等概率时，总存在共用切点的最优策略。两轴不等概率时，分设切点可在一个实例中将成功率从 $91.2975\%$ 提高到 $91.7329\%$。若存活时无失真且标记的条件分布固定，利用标记的最大增益出现在立即测量与原样存储恰好打平的存活率。由此只需检验一个点，即可求得等先验二元对称标记的临界误差率约为 $12.774\%$。越过该界限，标记仍可能提供存活信息，却不能提高本任务的最优成功率。
+\end{abstract}
+
+\section{存储状态标记能带来多少收益？}
+设两名接收者使用相同的存储器。其中一人在存储后看到状态位，另一人只知道平均信道。两人都必须在得知目标自旋分量之前选定初始测量。若分别针对每种标记优化初始测量，就等于提前向第一人泄露信息。我们在同一时序约束下比较两人的最优表现。
+
+编码轴延迟公布使该问题与带测后信息的量子态判别相关 \cite{ballester2006,gopal2010,carmeli2018,carmeli2022}。等先验、无标记退极化情形恢复了 Wehner、Schaffner 和 Terhal 的基准 \cite[预印本附录 B]{wehner2008}。序贯测量和保真度权衡为保留部分记录提供了思路 \cite{mohan2019,wei2021,banaszek2001}。损失条件下的相容性与受限维度模拟讨论了相关资源问题 \cite{skrzypczyk2015,sekatski2023,ioannou2022}。本文固定单比特输出、延迟标记和符号判别评分，直接推导该任务的可达值。
+
+本文区分两个问题。两轴能否共用决策规则，取决于先验。改变存活率时标记是否可能提高成功率，在条件标记分布固定且存活无失真的情形下，对任意先验都只需计算一次。
+
+\section{时序、信道与决策动作}
+发送端以概率 $p,q>0$ 选择 $i=X,Z$，其中 $p+q=1$，再独立等概率选择符号 $b=\pm1$。接收端得到一份 $\rho_{i,b}=(I+b\sigma_i)/2$。前端量子仪器输出不受容量限制的经典记录，最多保留一个量子比特，不能另存量子辅助系统。存储结束后才公布 $i$ 和有限取值标记 $h$。每轮必须给出猜测。记
+\[
+ B=2\Pr(\hat b=b)-1,\qquad M=\sqrt{p^2+q^2},\qquad
+ \mathcal E_h(T)=r_h T+(1-r_h)\operatorname{Tr}(T)I/2 .
+\]
+标记概率 $w_h$ 与输入及早期记录独立。删去零权重项，按 $1\ge r_1\ge\cdots\ge r_H\ge0$ 排序。系数相同的标记对应相同信道，可合并。一个具体模型以概率 $\eta$ 存活，存活时收缩系数为 $\lambda$，失败时替换为 $I/2$。记存活、失败两种条件下的标记概率分别为 $x_h,y_h$，则
+\begin{equation}
+ w_h=\eta x_h+(1-\eta)y_h,\qquad w_hr_h=\lambda\eta x_h .
+ \label{law}
+\end{equation}
+失败没有可另行探测的真空标志。对二元标记，令假阳性率为 $f=y_+$，假阴性率为 $g=x_-$。
+
+\begin{definition}
+在给定早期分支上，\textbf{备份决策}只用经典信息输出符号。\textbf{量子读出}使用两个秩一正交投影，并将两个结果分别映射到相反符号。测量基及映射可依赖分支、轴和标记。共用切点 $k$ 要求两轴在 $h\le k$ 时均采用量子读出，其余情况均采用备份决策。允许不同早期分支选择不同的共用切点。
+\end{definition}
+读出后丢弃结果按备份决策计。若任意丢弃结果也算量子读出，则所有标记都可选择读出，再模拟任一动作，共用限制就失去意义。
+
+\section{有限标记下的精确优化}
+分别记备份概率和加权读出强度为
+\[
+ A_k=\sum_{h>k}w_h,\qquad D_k=\sum_{h\le k}w_hr_h,\qquad 0\le k\le H .
+\]
+\begin{theorem}\label{thm:exact}
+对 $X,Z$ 两轴切点 $i,j$，令 $a=pA_i,\ b=qD_j,\ c=qA_j,\ d=pD_i$（此处 $b$ 表示系数）。最优偏差为
+\begin{equation}
+ B_*=\max\left\{M,\ \max_{i,j:\,ac\le bd}
+   \left(\sqrt{a^2+b^2}+\sqrt{c^2+d^2}\right)\right\}.
+ \label{exact}
+\end{equation}
+两个输出结果的前端仪器足以达到最优值。将内层最大值限制为 $i=j$ 即得最优共用切点的偏差。
+\end{theorem}
+\begin{proof}[定理~\ref{thm:exact} 的证明]
+由于前端经典备份不受长度限制，将任意前端仪器细化为单 Kraus 分支 $\{K_r\}$（$\sum_r K_r^\dagger K_r = I$）不会减少可用经典信息。记 $K_r^\dagger K_r = t_r(I + \mathbf{s}_r\cdot\boldsymbol{\sigma})$，满足 $t_r \ge 0$、$\sum_r t_r = 1$、$\|\mathbf{s}_r\| \le 1$。给定分支 $r$、轴 $i \in \{X, Z\}$ 与标记 $h$，正负符号的未归一化加权态差算子为
+\[
+  \Delta_{r,i,h} = \mathcal{E}_h\!\left(\frac{1}{2}K_r\sigma_i K_r^\dagger\right).
+\]
+经 $\mathcal{E}_h$ 前，$2\times 2$ 厄米矩阵 $T = \frac{1}{2}K_r\sigma_i K_r^\dagger$ 的迹为 $\operatorname{Tr}(T) = t_r s_{r,i}$，行列式为 $\det(T) = -\frac{1}{4}t_r^2(1-\|\mathbf{s}_r\|^2)$，故其无迹部分的 Bloch 范数为 $t_r\sqrt{1-\|\mathbf{s}_r\|^2 + s_{r,i}^2}$。退极化信道 $\mathcal{E}_h$ 保迹并将无迹部分缩放 $r_h \in [0,1]$。由于任意 $2\times 2$ 厄米矩阵 $\frac{1}{2}(\alpha I + \mathbf{w}\cdot\boldsymbol{\sigma})$ 的迹范数为 $\max(|\alpha|, \|\mathbf{w}\|)$，故
+\[
+  \|\Delta_{r,i,h}\|_1 = t_r \max\!\left(|s_{r,i}|,\; r_h\sqrt{1 - \|\mathbf{s}_r\|^2 + s_{r,i}^2}\right).
+\]
+将平面外分量 $s_{r,Y}$ 置零只会增大或保持第二项而不改变第一项。令 $u_r = |s_{r,X}|$、$v_r = |s_{r,Z}|$（$u_r^2+v_r^2 \le 1$），按 $w_h$ 与 $(p,q)$ 加权求和得
+\[
+  B \le \sum_r t_r F(u_r, v_r) \le \max_{u,v \ge 0,\ u^2+v^2 \le 1} F(u, v),
+\]
+其中 $F(u,v) = \sum_h w_h [p\max(u, r_h\sqrt{1-v^2}) + q\max(v, r_h\sqrt{1-u^2})]$。反之，对任意可行 $(u,v)$，两结果平方根仪器 $K_\pm = \sqrt{(I\pm(u\sigma_X+v\sigma_Z))/2}$ 在两分支上恰好同取 $F(u,v)$，每一分支的权重均为 $1/2$。
+
+任意经典输出也满足此界。在有限维中，以仪器的正半定 Choi 矩阵值测度的迹为支配测度，各矩阵元均有相对于它的密度。取密度矩阵的可测正平方根，将各列重排为 Kraus 算子即得细化。上述加权和相应变为积分。达到上界只需有限输出。
+
+对加权差算子 $(\alpha I+\mathbf w\cdot\boldsymbol\sigma)/2$，备份决策可达 $|\alpha|$，沿 $\mathbf w$ 投影可达 $\|\mathbf w\|$（零向量时方向任意）。两者取大即为迹范数最优值。固定 $u,v$ 后，读出项随 $r_h$ 单调不减，故最优读出集合可取为前缀，平局时统一处理。固定前缀后，平面内的归一化目标为
+\begin{equation}
+ \Phi_{i,j}(u,v)=a u+b\sqrt{1-u^2}+c v+d\sqrt{1-v^2}.
+ \label{phi}
+\end{equation}
+早期 $X$ 测量会扰动 $Z$，所以含 $u$ 的根式来自 $Z$ 轴读出。先在单位正方形上优化可得
+\[
+ u_*=\frac{a}{\sqrt{a^2+b^2}},\qquad v_*=\frac{c}{\sqrt{c^2+d^2}}\qquad (0/0:=0).
+\]
+该点位于四分之一单位圆盘内当且仅当 $ac\le bd$。否则，沿指向该点的线段利用凹性可将最优点推至圆弧。此时
+\[
+ \Phi_{i,j}=(a+d)u+(b+c)v\le pu+qv\le M
+\]
+因为 $A_k+D_k\le1$。全备份策略在 $(p,q)/M$ 达到 $M$。有限切点最大化和圆盘最大化可以交换次序。共用切点时逐分支取 $i=j$ 即得相同形式的上界，对跖仪器的两个分支均能达到该界。
+\end{proof}
+
+\section{何时可以共用切点？}
+\begin{theorem}\label{thm:common}
+令 $p=q=1/2$，$m=1/\sqrt2$。总存在最优共用切点，且
+\begin{equation}\label{eq:common_opt}
+ B_*=\max\left\{m,\ \max_{k:\, A_k\le D_k}\sqrt{A_k^2+D_k^2}\right\}.
+\end{equation}
+若正值前缀胜出，可选 $u=v=A_k/\sqrt{A_k^2+D_k^2}$ 的对称仪器。立即测量胜出时取 $u=v=m$。
+\end{theorem}
+\begin{proof}[定理~\ref{thm:common} 的证明]
+取 $p=q=1/2$、$m=1/\sqrt{2}$。任取可行双前缀对 $(A,D)=(A_i,D_i)$、$(C,E)=(A_j,D_j)$，满足 $AC \le DE$，其值为
+\[
+  F = \frac{1}{2}\bigl(\sqrt{A^2+E^2} + \sqrt{C^2+D^2}\bigr).
+\]
+若 $A \le D$ 且 $C \le E$，由柯西—施瓦茨不等式得
+\[
+  F^2 \le \frac{1}{2}(A^2+E^2+C^2+D^2) \le \max(A^2+D^2,\; C^2+E^2),
+\]
+不超过两个共用前缀中的较优者。若 $A > D$ 且 $C > E$ 则违背可行条件 $AC \le DE$。利用轴对称性，仅余 $A > D$ 且 $C \le E$ 一种情形。
+
+若 $A \le 1/2$，则 $D < A \le 1/2$，故 $A^2+D^2 < 1/2 = m^2$，再套用柯西上界即得 $F \le \max(m, \sqrt{C^2+E^2})$。若 $A > 1/2$，将 $D$ 增至 $1-A$ 只增大目标并放宽可行条件为 $AC \le (1-A)E$。若 $C+E=0$，原值为 $(A+D)/2 \le 1/2 < m$；否则 $A \in [1/2,\, E/(C+E)]$，且
+\[
+  F \le g(A) \;\triangleq\; \frac{1}{2}\bigl(\sqrt{A^2+E^2} + \sqrt{C^2+(1-A)^2}\bigr).
+\]
+因 $g(A)$ 是两个仿射向量欧氏范数之和的一半，故在区间上为凸函数，最大值必在端点取得。左端点 $A=1/2$ 满足 $A^2+(1-A)^2=1/2=m^2$，仍由柯西界覆盖；右端点 $A=E/(C+E)$ 满足 $AC=(1-A)E$，对应无约束极值落在单位圆弧上，值不超过 $m$（含退化情形 $C=0, A=1$，此时 $g(1)=\sqrt{1+E^2}/2 \le m$）。综上，所有非对称可行对均不超过式~\eqref{eq:common_opt} 右端，且右端可达。
+\end{proof}
+
+\begin{theorem}\label{sep}
+取 $p=\eta=4/5$，$\lambda=1$，$f=0$，$g=3/10$。唯一最优切点对为 $(1,2)$，成功率较最佳共用切点 $(1,1)$ 高约 $0.43539$ 个百分点。
+\end{theorem}
+\begin{proof}
+由式~\eqref{law} 得 $(w_+,w_-)=(14,11)/25$ 和 $(r_+,r_-)=(1,6/11)$。因此 $(A_k,D_k)$ 依次为 $(1,0),(11/25,14/25),(0,4/5)$。表~\ref{enum} 列出九种策略。若 $ac>bd$，圆弧最优值为 $\sqrt{(a+d)^2+(b+c)^2}$。最大两项严格分离，因为
+\[
+ 25\sqrt{17}<103.1<\sqrt{2132}+\sqrt{3257}<103.3<104<56+\sqrt{2336}.
+\]
+逐一对根式作两位小数的上下界并平方即可验证。其余各项均小于 $103.1$。
+\end{proof}
+
+\begin{table}[!htb]\centering
+\caption{定理~\ref{sep} 的固定策略。中列给出放大后的精确偏差，含圆弧最优值。}\label{enum}
+\begin{tabular}{lrr}\toprule
+$(i,j)$ & $125 B_{ij}$ & $100 P_{ij}$\\\midrule
+$(0,0),(0,1),(1,0)$ & $25\sqrt{17}$ & 91.2311\\
+$(0,2)$ & $\sqrt{10400}$ & 90.7922\\
+$(2,0)$ & $\sqrt{7025}$ & 83.5261\\
+$(1,1)$ & $\sqrt{2132}+\sqrt{3257}$ & 91.2975\\
+$(2,2)$ & $100$ & 90.0000\\
+$(2,1)$ & $14+\sqrt{6521}$ & 87.9011\\
+$(1,2)$ & $56+\sqrt{2336}$ & \textbf{91.7329}\\\bottomrule
+\end{tabular}
+\end{table}
+可取最优仪器参数 $u=44/\sqrt{2336}$、$v=0$。它提前记录部分 $X$ 信息，没有记录 $Z$ 信息。负标记下，剩余的 $Z$ 信息仍值得读取，而 $X$ 轴采用备份更好。唯一性只涉及切点对。
+
+\section{只用一个存活率检验标记价值}
+本节固定 $\lambda=1$。隐藏标记后 $H=1$ 且 $r_1=\eta$。两种混合策略分别给出 $\sqrt{p^2+q^2\eta^2}$ 与 $\sqrt{q^2+p^2\eta^2}$，均不超过 $M$，故无标记最优值为 $\max(M,\eta)$。标记完美时，存活分支读出不劣于备份，失败分支备份不劣于读出。取 $A=1-\eta,D=\eta$ 代入定理~\ref{thm:exact} 得
+\[
+ B_{\rm perfect}=\begin{cases}
+ M,&\eta\le 1/2,\\
+ \sqrt{p^2 A^2+q^2D^2}+\sqrt{q^2 A^2+p^2D^2},&\eta>1/2 .
+ \end{cases}
+\]
+当 $1/2<\eta<1$ 时，正方形上的唯一极大点严格位于圆盘内，优于圆弧和原点。$\eta=1$ 时与原样存储打平。
+
+\begin{proposition}\label{point}
+固定 $p,q$ 及式~\eqref{law} 的两组条件分布 $x,y$，均不随 $\eta$ 变化。令 $V(\eta)$ 表示有标记最优偏差，$G(\eta)=V(\eta)-\max(M,\eta)$。则
+\begin{equation}\label{chord}
+ 0\le G(\eta)\le G(M)\min\left\{\frac{\eta}{M},\frac{1-\eta}{1-M}\right\}.
+\end{equation}
+因此，最大成功率增益为 $G(M)/2$。若该值为正，则仅在 $M$ 处取得。
+\end{proposition}
+\begin{proof}
+忽略标记是可行策略。固定包含所有末端决策的完整策略，其偏差为 $\eta B_{\rm surv}+(1-\eta)B_{\rm fail}$，两个条件偏差均为常数。取上确界得凸函数 $V$。当 $\eta=0$ 时只有备份有用，当 $\eta=1$ 时存储完美，故 $G(0)=G(1)=0$。被减去的基准在 $[0,M]$ 和 $[M,1]$ 上分别仿射。各段凸性保证 $G$ 不超过端点连线。
+\end{proof}
+上述凸性论证只用到初等性质。关键在于本任务的无标记最优值只有一个折点，且在两端均与有标记值重合。条件收缩系数 $r_h$ 通常随 $\eta$ 改变。将它们固定会改变实验。
+
+\subsection{如何检验一组实测标记分布}
+等先验时按似然比 $x_h/y_h$ 降序排列（分母为零且分子为正者优先）。令 $X_k,Y_k$ 为两组条件分布的前缀累计概率。在 $\eta=m$ 处有 $D_k=mX_k$、$A_k=1-mX_k-(1-m)Y_k$。存在某个存活率产生严格增益，当且仅当至少一个前缀满足
+\begin{equation}\label{roc}
+ X_k>m,\qquad
+ Y_k<\frac{1-mX_k-m\sqrt{1-X_k^2}}{1-m}.
+\end{equation}
+事实上，$D_k\ge A_k$ 且 $A_k^2+D_k^2>m^2$ 蕴含 $D_k>1/2$，故 $X_k>m$。将严格不等式对 $Y_k$ 求解即得第二项。反之 $D_k>1/2$ 保证 $A_k\le1-D_k<D_k$。这一检验只需要两组条件直方图。
+
+\subsection{二元对称标记}
+令 $p=q=1/2$，$f=g=t\in[0,1/2]$。唯一可能新增的共用策略是仅在正标记时读出。其参数为
+\[
+ A=(1-t)-(1-2t)\eta,\quad D=(1-t)\eta,\quad L(t,\eta)=A^2+D^2 .
+\]
+当 $D\ge A$ 即 $\eta\ge\eta_0(t)=(1-t)/(2-3t)$ 时，将 $\sqrt L$ 纳入候选值。
+\begin{corollary}\label{crit}
+标记对所有 $\eta$ 均无增量决策价值，当且仅当
+\[
+ t\ge t_*=\frac{3-2\sqrt2}{7-4\sqrt2}\approx0.12773958 .
+\]
+\end{corollary}
+\begin{proof}
+由命题~\ref{point} 只需检验 $\eta=m$。展开并因式分解得
+\[
+ L(t,m)-m^2=\big[(2m-1)^2+m^2\big](t-1)(t-t_*).
+\]
+若 $t\ge t_*$，即使候选可行也无法获益。若 $t<t_*$，上式为正。由 $\eta_0'(t)=1/(2-3t)^2>0$ 且 $t_*<1/4$ 可知 $\eta_0(t)<\eta_0(1/4)=3/5<m$。因此在 $m$ 的某个开邻域内均有严格增益。
+\end{proof}
+
+定义 $\eta_c(t)$ 为严格超过\textbf{立即测量}的存活率下确界。若 $t<t_*$，由 $L(t,\eta_0)\le1/2$ 及 $L(t,m)>1/2$，取 $L(t,\eta)=1/2$ 的较大根。其余情况 $\eta_c=m$。例如 $\eta_c(0.05)\approx0.61857686$。此时若 $\eta=0.60$，立即测量仍可达到最优值。
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \y/\lab in {0/0.50,0.8/0.55,1.6/0.60,2.4/0.65,3.2/0.70}{
+\draw[black!12] (0,\y)--(10,\y);
+\node[left] at (0,\y) {\lab};}
+\draw[->] (0,0)--(10.5,0) node[right] {$t$};
+\draw[->] (0,0)--(0,3.9) node[above] {$\eta_c$};
+\foreach \x/\lab in {0/0,2.5/0.05,5/0.10,7.5/0.15,10/0.20}
+\node[below] at (\x,0){\lab};
+\draw[dashed,accent] (0,3.31371)--(10,3.31371) node[right] {$m$};
+\draw[dotted,accent,thick] (6.38698,0)--(6.38698,3.31371) node[above] {$t_*$};
+\draw[primary,very thick] plot coordinates {(0.000000,0.000000)
+(0.000160,0.014296)
+(0.000639,0.028593)
+(0.001437,0.042890)
+(0.002555,0.057189)
+(0.003992,0.071488)
+(0.005748,0.085790)
+(0.007824,0.100093)
+(0.010219,0.114399)
+(0.012934,0.128708)
+(0.015967,0.143019)
+(0.019321,0.157334)
+(0.022993,0.171653)
+(0.026985,0.185976)
+(0.031296,0.200303)
+(0.035927,0.214635)
+(0.040877,0.228972)
+(0.046146,0.243314)
+(0.051735,0.257662)
+(0.057642,0.272016)
+(0.063870,0.286376)
+(0.070416,0.300743)
+(0.077282,0.315117)
+(0.084468,0.329499)
+(0.091972,0.343888)
+(0.099797,0.358285)
+(0.107940,0.372690)
+(0.116403,0.387104)
+(0.125185,0.401527)
+(0.134286,0.415960)
+(0.143707,0.430402)
+(0.153447,0.444854)
+(0.163507,0.459316)
+(0.173886,0.473789)
+(0.184584,0.488273)
+(0.195601,0.502768)
+(0.206938,0.517274)
+(0.218594,0.531793)
+(0.230570,0.546323)
+(0.242865,0.560867)
+(0.255479,0.575423)
+(0.268413,0.589992)
+(0.281666,0.604575)
+(0.295238,0.619172)
+(0.309130,0.633783)
+(0.323341,0.648409)
+(0.337871,0.663049)
+(0.352721,0.677704)
+(0.367890,0.692375)
+(0.383378,0.707062)
+(0.399186,0.721765)
+(0.415313,0.736484)
+(0.431760,0.751221)
+(0.448526,0.765974)
+(0.465611,0.780745)
+(0.483015,0.795533)
+(0.500739,0.810340)
+(0.518782,0.825165)
+(0.537145,0.840009)
+(0.555827,0.854871)
+(0.574828,0.869754)
+(0.594149,0.884656)
+(0.613789,0.899578)
+(0.633748,0.914520)
+(0.654027,0.929483)
+(0.674625,0.944468)
+(0.695542,0.959473)
+(0.716779,0.974501)
+(0.738335,0.989550)
+(0.760210,1.004622)
+(0.782405,1.019717)
+(0.804919,1.034834)
+(0.827752,1.049976)
+(0.850905,1.065140)
+(0.874377,1.080329)
+(0.898169,1.095543)
+(0.922280,1.110781)
+(0.946710,1.126044)
+(0.971460,1.141333)
+(0.996528,1.156647)
+(1.021917,1.171987)
+(1.047624,1.187354)
+(1.073651,1.202748)
+(1.099997,1.218169)
+(1.126663,1.233618)
+(1.153648,1.249094)
+(1.180952,1.264598)
+(1.208576,1.280131)
+(1.236519,1.295693)
+(1.264782,1.311284)
+(1.293363,1.326905)
+(1.322264,1.342556)
+(1.351485,1.358237)
+(1.381025,1.373948)
+(1.410884,1.389691)
+(1.441062,1.405465)
+(1.471560,1.421270)
+(1.502377,1.437108)
+(1.533514,1.452978)
+(1.564970,1.468881)
+(1.596745,1.484817)
+(1.628839,1.500787)
+(1.661253,1.516790)
+(1.693987,1.532828)
+(1.727039,1.548900)
+(1.760411,1.565008)
+(1.794102,1.581150)
+(1.828113,1.597329)
+(1.862443,1.613543)
+(1.897092,1.629794)
+(1.932061,1.646082)
+(1.967349,1.662407)
+(2.002957,1.678769)
+(2.038883,1.695170)
+(2.075129,1.711609)
+(2.111695,1.728086)
+(2.148580,1.744603)
+(2.185784,1.761159)
+(2.223307,1.777755)
+(2.261150,1.794391)
+(2.299312,1.811068)
+(2.337794,1.827786)
+(2.376595,1.844546)
+(2.415715,1.861347)
+(2.455155,1.878190)
+(2.494914,1.895076)
+(2.534992,1.912005)
+(2.575390,1.928978)
+(2.616107,1.945994)
+(2.657143,1.963054)
+(2.698499,1.980159)
+(2.740174,1.997309)
+(2.782168,2.014504)
+(2.824482,2.031745)
+(2.867115,2.049032)
+(2.910067,2.066366)
+(2.953339,2.083747)
+(2.996930,2.101176)
+(3.040841,2.118652)
+(3.085071,2.136176)
+(3.129620,2.153749)
+(3.174488,2.171372)
+(3.219676,2.189043)
+(3.265183,2.206765)
+(3.311010,2.224537)
+(3.357156,2.242360)
+(3.403621,2.260234)
+(3.450406,2.278159)
+(3.497510,2.296137)
+(3.544933,2.314167)
+(3.592676,2.332250)
+(3.640738,2.350387)
+(3.689119,2.368577)
+(3.737820,2.386821)
+(3.786840,2.405120)
+(3.836179,2.423474)
+(3.885838,2.441884)
+(3.935816,2.460350)
+(3.986114,2.478872)
+(4.036730,2.497450)
+(4.087667,2.516086)
+(4.138922,2.534780)
+(4.190497,2.553532)
+(4.242391,2.572343)
+(4.294605,2.591213)
+(4.347138,2.610142)
+(4.399990,2.629131)
+(4.453161,2.648181)
+(4.506652,2.667291)
+(4.560463,2.686463)
+(4.614592,2.705696)
+(4.669041,2.724992)
+(4.723810,2.744351)
+(4.778897,2.763772)
+(4.834304,2.783258)
+(4.890031,2.802807)
+(4.946077,2.822421)
+(5.002442,2.842099)
+(5.059126,2.861844)
+(5.116130,2.881654)
+(5.173453,2.901530)
+(5.231096,2.921474)
+(5.289057,2.941484)
+(5.347339,2.961563)
+(5.405939,2.981709)
+(5.464859,3.001925)
+(5.524098,3.022209)
+(5.583657,3.042563)
+(5.643535,3.062987)
+(5.703732,3.083482)
+(5.764249,3.104047)
+(5.825085,3.124684)
+(5.886240,3.145393)
+(5.947715,3.166174)
+(6.009509,3.187029)
+(6.071622,3.207956)
+(6.134055,3.228957)
+(6.196807,3.250033)
+(6.259878,3.271183)
+(6.323269,3.292408)
+(6.386979,3.313708) (10,3.31371)};
+\fill[primary] (2.5,1.89723) circle (2pt) node[below right] {$0.61858$};
+\end{tikzpicture}
+\caption{严格超过立即测量的起始边界。水平段延续至 $t=1/2$。曲线上方可能仅靠原样存储就已足够。}\label{fig}
+\end{figure}
+
+\section{实验解释与适用边界}
+按指定先验随机交错制备四种输入态。逐次记录早期结果、存储时长、原始标记、编码轴和最终猜测，计入超时，并预先规定缺失输出时如何猜测。校准轮独立核验存活状态，用覆盖布洛赫球各方向的探针估计条件信道。检查标记频率是否随输入或早期分支变化。在留出批次评分之前固定策略。
+
+将有标记策略与忽略标记的最优策略比较。取 $t=0,\eta=0.60$ 及等先验，预测成功率为 $P_1=(1+\sqrt{0.52})/2$ 和 $P_0=(1+m)/2$。对独立、等样本量的两组，取双侧临界值绝对值为 $3$，用正态近似估计功效为 $1-\beta$ 时的每组样本量，其中 $z$ 表示标准正态分位数。
+\[
+ n\simeq\frac{(3+z_{1-\beta})^2[P_1(1-P_1)+P_0(1-P_0)]}{(P_1-P_0)^2}.
+\]
+每组约 $45{,}000$ 次的功效仅约 $50\%$。达到 $80\%$ 和 $90\%$ 功效分别约需 $73{,}754$ 和 $91{,}613$ 次。估算未含校准误差及漂移。用有限数据代入式~\eqref{roc} 时，须对所测试的前缀同时评估不确定性，再判断能否主张严格增益。
+
+可识别真空、纯态重置、各向异性弛豫或额外相干输出均会改变判别问题。若改变存储时间也改变了条件标记分布，跨时长使用单点结论需要另行证明。
+
+\section{结论}
+在早期测量对目标函数有非线性影响的条件下，等先验仍允许共用一个切点。不等先验可能使一个轴更值得提前备份。存活无失真时，立即测量与原样存储打平的点最适合检验固定标记信道的价值。即使标记可以预测存活，也可能始终无法提高最优得分。
+
+\paragraph{复算说明} 随附 Python 脚本检验九种策略、单点上界、累计概率判据和对称临界值。本文仅使用模型计算，未使用设备实测数据。
+
+\begin{thebibliography}{15}
+
+\bibitem{wehner2008}
+S.~Wehner, C.~Schaffner, and B.~M.~Terhal, ``Cryptography from noisy storage,'' \textit{Phys.\ Rev.\ Lett.} \textbf{100}, 220502 (2008); see Appendix~B of \href{https://arxiv.org/abs/0711.2895}{arXiv:0711.2895v3}.
+
+\bibitem{ballester2006}
+M.~A.~Ballester, S.~Wehner, and A.~Winter, ``State discrimination with post-measurement information,'' \textit{IEEE Trans.\ Inf.\ Theory} \textbf{54}, 4183--4198 (2008), \href{https://arxiv.org/abs/quant-ph/0608014}{arXiv:quant-ph/0608014}.
+
+\bibitem{gopal2010}
+D.~Gopal and S.~Wehner, ``Using postmeasurement information in state discrimination,'' \textit{Phys.\ Rev.\ A} \textbf{82}, 022326 (2010), \href{https://arxiv.org/abs/1003.0716}{arXiv:1003.0716}.
+
+\bibitem{carmeli2018}
+C.~Carmeli, T.~Heinosaari, and A.~Toigo, ``State discrimination with postmeasurement information and incompatibility of quantum measurements,'' \textit{Phys.\ Rev.\ A} \textbf{98}, 012126 (2018), \href{https://arxiv.org/abs/1804.09693}{arXiv:1804.09693}.
+
+\bibitem{carmeli2022}
+C.~Carmeli, T.~Heinosaari, and A.~Toigo, ``Quantum guessing games with posterior information,'' \textit{Rep.\ Prog.\ Phys.} \textbf{85}, 074001 (2022), \href{https://arxiv.org/abs/2107.11873}{arXiv:2107.11873}.
+
+\bibitem{skrzypczyk2015}
+P.~Skrzypczyk and D.~Cavalcanti, ``Loss-tolerant Einstein--Podolsky--Rosen steering for arbitrary-dimensional states: Joint measurability and unbounded violations under losses,'' \textit{Phys.\ Rev.\ A} \textbf{92}, 022354 (2015), \href{https://arxiv.org/abs/1502.04926}{arXiv:1502.04926}.
+
+\bibitem{mohan2019}
+K.~Mohan, A.~Tavakoli, and N.~Brunner, ``Sequential random access codes and self-testing of quantum measurement instruments,'' \textit{New J.\ Phys.} \textbf{21}, 083034 (2019), \href{https://arxiv.org/abs/1905.06726}{arXiv:1905.06726}.
+
+\bibitem{wei2021}
+S.~Wei \textit{et al.}, ``Certification of three black boxes with unsharp measurements using $3\to 1$ sequential quantum random access codes,'' \textit{New J.\ Phys.} \textbf{23}, 053014 (2021), \href{https://arxiv.org/abs/2103.03075}{arXiv:2103.03075}.
+
+\bibitem{banaszek2001}
+K.~Banaszek, ``Fidelity balance in quantum operations,'' \textit{Phys.\ Rev.\ Lett.} \textbf{86}, 1366 (2001), \href{https://arxiv.org/abs/quant-ph/0003123}{arXiv:quant-ph/0003123}.
+
+\bibitem{sekatski2023}
+P.~Sekatski, ``Compatibility of projective measurements subject to white noise and loss,'' \href{https://arxiv.org/abs/2304.08548}{arXiv:2304.08548}, \textit{Phys. Rev. A} \textbf{109}, 022215 (2024).
+
+\bibitem{ioannou2022}
+M.~Ioannou \textit{et al.}, ``Simulability of high-dimensional quantum measurements,'' \href{https://arxiv.org/abs/2202.12980}{arXiv:2202.12980}, \textit{Phys. Rev. Lett.} \textbf{129}, 190401 (2022).
+
+\end{thebibliography}
+
+\end{document}

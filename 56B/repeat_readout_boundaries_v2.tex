@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\plan}{\mathrm{plan}}
+\newcommand{\squ}{\mathrm{sq}}
+\newcommand{\vac}{\mathrm{vac}}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{How repeated access to a shared displacement\\ changes the cost of homodyne discrimination}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\begin{abstract}
+How much does squeezing reduce the number of probe calls when a random displacement persists across several probes? We study two known distributions, one measured quadrature and a common batch size for all events. For readout variance $v$ and frequency parameter $\beta$, the event count at fixed success scales as $\exp[4\beta^2v/(m+4v)]$ uniformly in the number $m$ of calls per event. Allowing order $\beta^2v$ calls per event reduces the optimal total cost from exponential to order $\beta^2v$ at fixed $v$. At $\beta=4.5$ and success $2/3$, a single read per event gives a vacuum-to-squeezed cost ratio above 1,100 for 8.54 dB squeezing. With up to 128 reads, numerical likelihood convolution gives 445 versus 65 calls. The comparison counts fresh probes of a common latent value. It does not establish an equal-energy or unrestricted quantum advantage.
+\end{abstract}
+
+\section{What is held fixed across calls?}
+A receiver can average away independent detection noise. It can also average away the feature it was meant to detect. Which occurs depends on whether the object or only the detector noise changes between calls. This distinction matters when a large reported saving in calls motivates an instrument design.
+
+Baiju et al.~\cite{baiju} study single-mode bosonic channels and give a sinusoidal binary discrimination example. We use their known-template likelihood, Eq.~(10), with the quadrature convention specified below. Their characteristic-function reconstruction guarantee concerns a wider task. Here the frequency and the two distributions are supplied before measurement. Even at one read, the overlap with their independent-draw setting concerns the sampling rule alone. We fix the probe family and receiver. More broadly, the operations allowed between observations matter in quantum learning~\cite{huang,liu}.
+
+Repeated observations have a substantial statistical literature. For example, Delaigle, Hall and Meister~\cite{delaigle} use replication to estimate an unknown error law in deconvolution. Our noise law is known. The design question is how to divide a finite call budget between fresh draws and additional observations of each draw. We derive a uniform cost law for this design, resolve integer budgets near a decision threshold and test a proposed grouping of public optical records.
+
+\section{Sampling model and receiver}
+Let $H\in\{0,1\}$ have equal prior probabilities. Conditional on $H$, events have independent values $X_i$ with densities
+\begin{equation}\label{dens}
+ p_0(x)=\sqrt{2/\pi}\,e^{-2x^2},\qquad
+ p_1(x)=p_0(x)[1+\alpha\sin(2\beta x)],\qquad
+ 0<\alpha<1,\quad\beta>0 .
+\end{equation}
+The odd perturbation integrates to zero. We use $\alpha=0.8$ in all numerical examples. The variance $1/4$ describes the null displacement. In our input-referred readout units vacuum noise has variance one and an aligned probe squeezed by $s$ dB has variance $v=10^{-s/10}$.
+
+Let $\tau_x$ be the state of a fresh probe after displacement by $x$ in the measured direction. The two sampling rules give different states for $m$ calls under hypothesis $j$:
+\[
+ \underbrace{\int p_j(x)\tau_x^{\otimes m}\,dx}_{\text{one event, shared displacement}}
+ \qquad\text{and}\qquad
+ \underbrace{\left(\int p_j(x)\tau_x\,dx\right)^{\otimes m}}_{\text{independently refreshed displacements}} .
+\]
+Sharing requires the source to present the same value without appreciable back-action. Each mode is detected once. A stored numerical record cannot create another probe of that event.
+
+The receiver measures a fixed quadrature separately on each mode. Given the shared value,
+\[
+ Y_{ir}=X_i+\epsilon_{ir},\qquad \epsilon_{ir}\sim N(0,v),\quad r=1,\ldots,m,
+\]
+with errors independent across calls and events and independent of the displacements. A policy chooses integers $1\le m\le M$ and $n\ge1$ in advance and pays $mn$ calls. All events use the same $m$. We exclude stopping, unequal allocation, auxiliary observations and collective receivers. The cap $M$ includes the option $m=1$.
+
+\paragraph{Likelihood inherited from the single-read model.}
+Write $Y=\bar Y_i$ and $w=v/m$. The residuals about the mean are independent of $(Y,X_i)$ and have the same law under both hypotheses, by orthogonal decomposition of Gaussian noise. Thus the full record for an event reduces to $Y$. Under the null,
+\[
+ Y\sim N(0,1/4+w),\qquad X_i\mid Y=y\sim N\left(\frac{y}{1+4w},\frac{w}{1+4w}\right).
+\]
+Taking the conditional expectation of $p_1/p_0$ gives the likelihood ratio of the observed densities $q_1,q_0$:
+\begin{equation}\label{lik}
+ L(y)=\frac{q_1(y)}{q_0(y)}=1+h\sin(ky),\qquad
+ k=\frac{2\beta}{1+4w},\quad h=\alpha e^{-\Gamma},\quad
+ \Gamma=\frac{2\beta^2v}{m+4v}.
+\end{equation}
+This recovers the expression of Ref.~\cite{baiju} with noise variance $w$. Its use here relies on the shared draw. Under independent refresh the likelihood instead multiplies $m$ single-read factors at variance $v$.
+
+\section{Cost at fixed success}
+Let $S_n=\sum_{i=1}^n\log L(\bar Y_i)$. The Bayes rule selects hypothesis 1 for $S_n>0$. For fixed $(\beta,v,m)$ its success is
+\begin{equation}\label{risk}
+ P_n=\tfrac12[1+\TV(q_0^{\otimes n},q_1^{\otimes n})]
+     =1-\tfrac12\E_0\min(1,e^{S_n}).
+\end{equation}
+For $1/2<t<1$, define $N^*(m)=\min\{n:P_n\ge t\}$ and $C^*(M)=\min_{1\le m\le M}mN^*(m)$. Dependence on $v,\beta,\alpha,t$ is implicit.
+
+\paragraph{Finite-sample brackets.}
+Write $\rho=\E_0\sqrt L$ and $d=2t-1$. The affinity of $n$ events is $\rho^n$. Bounding the smaller density by the geometric mean gives $1-\rho^n\le\TV$. Applying Cauchy--Schwarz to the difference of square roots times their sum gives $\TV\le\sqrt{1-\rho^{2n}}$. Consequently
+\begin{equation}\label{bounds}
+ B_-(m)=\left\lceil\frac{\log(1-d^2)}{2\log\rho}\right\rceil
+ \le N^*(m)\le
+ \left\lceil\frac{\log(1-d)}{\log\rho}\right\rceil=B_+(m).
+\end{equation}
+For either sign, set $C_\pm=\min_{m\le M}m B_\pm(m)$. The minimizing batch sizes can differ between bounds. A lower bound on the vacuum-to-squeezed ratio is $C_{-,\vac}/C_{+,\squ}$ and an upper bound is $C_{+,\vac}/C_{-,\squ}$.
+
+\begin{theorem}[Uniform cost for a common batch size]\label{thm}
+Fix $v>0$, $\alpha\in(0,1)$ and $t\in(1/2,1)$. As $\beta\to\infty$, uniformly over positive integer $m$ and caps $M=M(\beta)\ge1$,
+\[
+ N^*(m)=\Theta\!\left(\exp\frac{4\beta^2v}{m+4v}\right),\qquad
+ C^*(M)=\Theta\!\left(\min_{1\le m\le M}m\exp\frac{4\beta^2v}{m+4v}\right).
+\]
+If $M\ge c\beta^2v$ eventually for any fixed $c>0$, then $C^*(M)=\Theta(\beta^2v)$.
+\end{theorem}
+\begin{proof}
+Under the null $kY$ is centered Gaussian with variance $a^2=\beta^2/(1+4v/m)$. Therefore
+\[
+ \E_0(L-1)^2=\tfrac12 h^2(1-e^{-2a^2}),\qquad
+ 1-\rho=\tfrac12\E_0\frac{(L-1)^2}{(1+\sqrt L)^2}.
+\]
+Since $a^2\ge\beta^2/(1+4v)$ and $1-\alpha\le L\le1+\alpha$, the affinity deficit is bounded above and below by positive constants times $e^{-2\Gamma}$ for all sufficiently large $\beta$, independently of $m$. Also $\rho\ge\sqrt{1-\alpha}>0$, so $1-\rho\le-\log\rho\le(1-\rho)/\rho$. Substituting into (\ref{bounds}) proves the first assertion, since $e^{2\Gamma}\ge1$ absorbs integer rounding. Uniformity permits minimization. For the final upper bound choose $m=\lfloor c\beta^2v\rfloor$ for sufficiently large $\beta$. For the lower bound $e^x\ge x$ gives
+\[
+ m e^{4\beta^2v/(m+4v)}\ge4\beta^2v\,\frac{m}{m+4v}\ge\frac{4\beta^2v}{1+4v}.\qedhere
+\]
+\end{proof}
+The constants may depend on $v,\alpha,t$ and, for the last upper bound, $c$. Two fixed variances can thus have bounded cost ratio under sufficiently long sharing, without having equal costs. No conclusion follows for adaptive budgets.
+
+\paragraph{Two distinct scales.}
+If $M=o(\beta^2/\log\beta)$, the exponent even at $M$ grows faster than $\log\beta$, so total cost is superpolynomial. At $M=\Theta(\beta^2/\log\beta)$ a polynomial budget suffices. Constant contrast requires a larger scale. The continuous solution of $\Gamma=1$ is $m=2\beta^2v-4v$ when feasible, or 36.5 for $\beta=4.5,v=1$. The approximation $\Gamma\simeq2\beta^2v/m$ requires $m\gg4v$. Neither scale predicts the best integer batch at a specified success.
+
+\section{Which integer budgets reach the target?}
+Fix $t=2/3$. Let $\mu_j,\sigma_j$ be the mean and standard deviation of $\log L$ under $q_j$, and $\Phi$ the standard normal CDF. Equalizing the two standardized margins at a freely chosen threshold gives the planning count
+\[
+ N_{\plan}=\left\lceil\left(\frac{\Phi^{-1}(t)(\sigma_0+\sigma_1)}{\mu_1-\mu_0}\right)^2\right\rceil .
+\]
+At the Bayes threshold zero the Gaussian approximation instead gives success
+$[\Phi(-\sqrt n\,\mu_0/\sigma_0)+\Phi(\sqrt n\,\mu_1/\sigma_1)]/2$.
+Neither approximation guarantees the target, particularly with five or six events.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$\beta$ & Vacuum & 7.69 dB & 8.54 dB\\
+\midrule
+2.5 &375&29&22\\
+3.5 &42,135&331&188\\
+4.5 &25,177,770&8,466&3,324\\
+\bottomrule
+\end{tabular}
+\par\smallskip\small Table 1. Single-read planning counts. Each event costs one call.
+\end{center}
+
+At $\beta=4.5$, Eq.~(\ref{bounds}) gives vacuum counts in $[15{,}984{,}359,110{,}051{,}494]$ and 8.54 dB counts in $[2{,}111,14{,}529]$ by numerical evaluation. Thus the conservative ratio exceeds 1,100. The ratio of plans is about 7,575. Drawing 3,000 trials per hypothesis at the 3,324-event design gave 2,067 and 1,979 correct decisions, respectively (67.43\% overall, seed 5602).
+
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+&\multicolumn{2}{c}{Vacuum}&\multicolumn{2}{c}{8.54 dB}&Plan ratio\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$M$ & Calls ($m$)& $[C_-,C_+]$ & Calls ($m$)& $[C_-,C_+]$ & Vac./sq.\\
+\midrule
+2 &3,383,148 (2)&[2,147,826, 14,787,662]&388 (2)&[248, 1696]&8,719.5\\
+4 &231,528 (4)&[146,988, 1,012,004]&112 (4)&[72, 484]&2,067.2\\
+8 &15,848 (8)&[10,064, 69,248]&70 (7)&[48, 296]&226.4\\
+16&2,128 (16)&[1360, 9296]&65 (13)&[42, 280]&32.7\\
+32&704 (32)&[448, 3040]&65 (13)&[42, 280]&10.8\\
+64&472 (59)&[300, 2046]&65 (13)&[42, 280]&7.3\\
+128&450 (75)&[292, 1992]&65 (13)&[42, 280]&6.9\\
+\bottomrule
+\end{tabular}
+\par\smallskip Table 2. Plan-minimizing calls and batch sizes at $\beta=4.5$. Affinity bounds apply to the true fixed-design minima. $M$ is an upper limit.
+\end{center}
+Both optimal costs are nonincreasing in $M$ by inclusion of policy sets. This alone implies no monotonicity of their ratio. Even the planning ratio increases from one to two reads. At $M=128$ the affinity bounds give a ratio no larger than $1992/42<47.5$.
+
+\subsection{Numerical search below a candidate budget}
+For each proposed cost $C$ and $1\le m\le\min(M,C-1)$ we tested $n=\lfloor(C-1)/m\rfloor$. This covers all cheaper designs because an optimal receiver can ignore additional events. We discarded a point if the affinity upper bound on success was below 0.66. For every remaining point we convolved the distribution of the log likelihood under the null using Eq.~(\ref{risk}) and Appendix~\ref{num}. We separately evaluated the proposed design.
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Probe & $m$ & $n$ & Calls & Success estimate & Binning range\\
+\midrule
+Vacuum &74&6&444&0.666476&[0.666445, 0.666507]\\
+Vacuum &89&5&445&0.666740&[0.666736, 0.666744]\\
+8.54 dB &9&7&63&0.666059&[0.666026, 0.666093]\\
+8.54 dB &13&5&65&0.669743&[0.669739, 0.669747]\\
+\bottomrule
+\end{tabular}
+\par\smallskip\small Table 3. Each pair shows the largest cheaper upper estimate and a passing design. Ranges are rounded outwards and cover binning alone. The search includes all 64-call alternatives for squeezing.
+\end{center}
+
+For vacuum the lower estimate at 445 calls clears the target by only about $7\times10^{-5}$. For squeezing the separation is wider. The numerical minima are 445 and 65 calls, a ratio of $6.85$ to two decimal places, for $\beta=4.5,M=128$. These are numerical results within the stated policy class, without certified floating-point bounds.
+
+A separate Monte Carlo check illustrates why accepting the first apparent success is risky. Using $10^5$ null trials of $1-\min(1,e^{S_n})/2$ at $(m,n)=(75,6)$ gave $0.667493$ with standard error $0.000500$ (seed 5603). Its approximate 95\% interval $[0.66651,0.66847]$ includes $2/3$. At $(16,133)$, 20,000 trials gave $0.666019$ with standard error $0.001093$. Neither point establishes a minimum.
+
+\section{Do adjacent optical records share a displacement?}
+The object must persist and the noise must average down. For a reference series $x$ and a readout residual $r$, define
+\[
+ D_x(m)=\frac{\Var(x)}{\Var(\bar x_m)},\qquad
+ D_r(m)=\frac{\Var(r)}{\Var(\bar r_m)} .
+\]
+With a perfect reference, constant within-event values and independent noise, these equal 1 and $m$, respectively. Independent refreshed values instead give $D_x=m$. The quotient $D_r/D_x$ is ambiguous. With perfect sharing and completely common noise it equals one. A slowly drifting classical signal with white noise can give a large quotient even when the signal changes within each block.
+
+\paragraph{A negative control using public records.}
+We used the Gaussian and three-peak 100-mode records from DTU~\cite{data,liu}. These files concern a different multimode task. We ask only whether adjacent columns can defensibly be relabeled as repeats. We regressed calculated $X$ on targeted $X$, targeted $P$ and an intercept by ordinary least squares on the first 50 Gaussian rows (500,000 entries). We froze the coefficients and evaluated both files on their final 50 rows. The residual is calculated $X$ minus this fitted value. Each 10,000-column row was partitioned into consecutive 100-column groups, then into nonoverlapping blocks of $m$ within each group. For $m=16$ we dropped the last four columns of each group from both variances. The grouping assumes no temporal ordering.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+File & $m$ & $D_x$ [bootstrap range] & $D_r$ [bootstrap range]\\
+\midrule
+Gaussian & 2 & 2.01 [2.00, 2.01]&1.99 [1.98, 2.00]\\
+&4&4.02 [3.99, 4.04]&3.95 [3.91, 3.98]\\
+&16&15.95 [15.78, 16.13]&15.48 [15.24, 15.72]\\
+&100&102.86 [98.64, 107.29]&93.67 [90.22, 97.33]\\
+Three-peak &2&1.99 [1.99, 2.00]&1.99 [1.98, 1.99]\\
+&4&3.99 [3.96, 4.02]&3.96 [3.93, 3.98]\\
+&16&15.90 [15.65, 16.16]&15.71 [15.46, 15.97]\\
+&100&101.43 [98.36, 105.03]&92.24 [88.45, 96.17]\\
+\bottomrule
+\end{tabular}
+\par\smallskip Table 4. Ratios of pooled variances with 2.5th and 97.5th percentiles over 2,000 resamples of whole held-out rows within each file (seed 5604).
+\end{center}
+The resampling describes sensitivity to row composition conditional on the fitted calibration. It does not capture reference error, calibration uncertainty or dependence between rows. At 16 reads the targeted variance falls almost sixteenfold in both files. The averages remove much of the target variation itself. These records give no empirical support for interpreting such blocks as repeated access to one displacement. They do not test the predicted operating points.
+
+\section{A prospective test of the access assumption}
+A programmable electro-optic modulator could interleave fresh and held drive values under blinded conditions. Squeezed-light vibration experiments~\cite{yu,gewecke} motivate attention to optical loss, but their tasks differ from Eq.~(\ref{dens}). The following protocol has not been run.
+\begin{enumerate}
+\item Record the drive, independent bypass reference, raw trajectories, event identifiers, acquisition times, gain and lock failures. Test whether the drive reveals the answer. If it does, define a separate device residual task conditional on the drive and derive its likelihood anew.
+\item Randomize hold duration and probe type. Compare within-event increments against calibrated reference noise and report $D_x,D_r$ separately. Include splitting or heterodyne noise when measuring additional quadratures.
+\item Separate the analysis in which the reference audits sharing from one in which it is also a classifier input. In the latter, give both receivers the same side information. Compare the deployed rule, full-record baselines, feasible gain changes and the likelihood on held-out dates and devices.
+\item Report false alarms, misses, invalid triggers and wall time including locking and recalibration. Specify incident carrier and squeezed photons separately from pump and local oscillator resources. At fixed total exposure remeasure gain and variance as functions of exposure per call.
+\end{enumerate}
+\paragraph{Conclusion.}
+At the finite design point, a vacuum receiver can trade 89 probes per draw for a five-event decision. Whether that design is available depends on the source. The public records show how a convenient grouping can fail this test. Unequal allocation, sequential stopping and changes in optical dose remain separate design questions.
+
+\appendix
+\section{Numerical evaluation and error scope}\label{num}
+For affinity and planning moments we integrated over the wrapped normal phase $kY$ under the null using 4,096 equally spaced points on $[0,2\pi)$ and density
+\[
+ \frac{1}{2\pi}\left[1+2\sum_{j=1}^{23}e^{-j^2a^2/2}\cos(jz)\right].
+\]
+We used the identity in Theorem~\ref{thm} and a stable $\log(1-u)$ evaluation for $\log\rho$. For the mean difference we integrated $(L-1)\log L$. As a diagnostic, the largest relative change in $\log\rho$ between 128- and 256-node Gauss--Hermite rules at $\beta=3.5$ over the two endpoint probes and $1\le m\le128$ was about $0.00207$. Agreement at $m=1$ cannot validate a full repeat grid.
+
+For the finite search let $T=\arcsin(\sin(kY))$. Folding the wrapped density removes odd harmonics, giving the null CDF for $-\pi/2\le u\le\pi/2$:
+\[
+ F_T(u)=\tfrac12+\frac1\pi\left[u+\sum_{j=1}^\infty
+ e^{-2j^2a^2}\frac{\sin(2ju)}j\right].
+\]
+For $\beta=4.5$ and the two probes $a^2\ge4.05$. The omitted CDF tail after eight terms is bounded by $e^{-162a^2}/[9\pi(1-e^{-38a^2})]$. We divided $[\log(1-h),\log(1+h)]$ into $B$ equal bins of width $\Delta$. At edge $z$ we evaluated the CDF at $\arcsin((e^z-1)/h)$, clipping the argument and fixing both endpoints. Differencing gives bin probabilities.
+
+An FFT padded to at least $nB$ entries computes their $n$-fold convolution. Replacing each log likelihood by its bin midpoint shifts the sum by at most $n\Delta/2$. Evaluating the decreasing function $1-\min(1,e^s)/2$ at midpoint sums shifted by $+n\Delta/2$ and $-n\Delta/2$ gives lower and upper binning estimates. We used $B=16{,}384$ for cheaper candidates and $131{,}072$ for the passing points. These estimates exclude floating-point, quadrature and Fourier truncation errors.
+
+\section{Departures from independent, aligned readout}
+\paragraph{Common noise.}
+For Gaussian errors with within-event covariance $v[(1-c)I+c{\bf 1}{\bf 1}^{\mathsf T}]$, $0\le c<1$, the mean and orthogonal residuals are independent. Replace $w$ by $v[c+(1-c)/m]$. Thus $D_r=m/[1+(m-1)c]$ for ideal residuals. At $c=1$ all errors coincide almost surely and a single read contains the full observation. This assumes noise independent of the object and independent across events. Any fixed $c>0$ imposes a noise floor, invalidating the independent-noise polynomial conclusion at large $\beta$.
+
+\paragraph{Loss and misalignment.}
+At matched signal gain, use squeezed variance $r=10^{-0.854}$, illustrative antisqueezed variance $A=10^{1.2}$, transmission $\eta$, fixed offset $\theta$ and independent added Gaussian variance $u$. The model compares
+\[
+ v_{\squ}=1-\eta+\eta(r\cos^2\theta+A\sin^2\theta)+u,\qquad v_{\vac}=1+u .
+\]
+If the angle fluctuates, the marginal noise is generally a mixture. Substituting a mean variance need not preserve the likelihood.
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$\eta$ & $\theta$ & $u$ & $v_{\squ}$ & Squeezed plan & Ratio lower bound\\
+\midrule
+1.0&$0^\circ$&0&0.140&3,324&1100.16\\
+0.9&$1^\circ$&0.02&0.250&58,199&66.97\\
+0.8&$3^\circ$&0.05&0.396&573,320&7.45\\
+0.6&$5^\circ$&0.10&0.656&5,393,962&0.91\\
+0.5&$8^\circ$&0.10&0.822&12,855,328&0.38\\
+0.5&$12^\circ$&0.10&1.010&25,959,874&0.19\\
+\bottomrule
+\end{tabular}
+\par\smallskip\small Table 5. Single-read sensitivity at $\beta=4.5$. The final column truncates $B_{-,\vac}/B_{+,\squ}$ down to two decimals. A value below one leaves the comparison unresolved by this lower bound.
+\end{center}
+
+\paragraph{Gain as a competing intervention.}
+If the signal can be multiplied by $g$ before a fixed additive vacuum noise source, referring the observation back to the input gives variance $1/g^2$. Matching the ideal 8.54 dB case requires $g\simeq2.67$. This comparison requires preserved linearity and an admissible exposure. Rescaling a recorded voltage multiplies its noise as well.
+
+\section*{Data and code availability}
+The companion archive includes \texttt{audit.py} (Tables 1--3 and 5), \texttt{direct.py} and \texttt{validate.py} (simulation checks), and \texttt{blocks.py} (Table 4), with CSV outputs, versions and invocation instructions. The two input files are identified in the archive and available from DTU~\cite{data}. No new device data were collected.
+
+\begin{thebibliography}{9}
+\bibitem{baiju} A.~A. Baiju et al., Quantum advantage in learning single mode bosonic channels, \href{https://arxiv.org/abs/2609.30374}{arXiv:2609.30374} (2026).
+\bibitem{huang} H.-Y. Huang et al., Quantum advantage in learning from experiments, \textit{Science} \textbf{376}, 1182--1186 (2022).
+\bibitem{liu} Z.-H. Liu et al., Quantum learning advantage on a scalable photonic platform, \textit{Science} \textbf{389}, 1332--1335 (2025).
+\bibitem{delaigle} A. Delaigle, P. Hall and A. Meister, On deconvolution with repeated measurements, \href{https://arxiv.org/abs/0804.0713}{arXiv:0804.0713} (2008).
+\bibitem{data} R.~J.~B. Brunel, Z.-H. Liu and J.~S. Neergaard-Nielsen, Data and code for \emph{Quantum learning advantage on a scalable photonic platform}, DTU Data, v1 (2025), \href{https://doi.org/10.11583/DTU.29517107.v1}{doi:10.11583/DTU.29517107.v1}.
+\bibitem{yu} M. Yu et al., Heterodyne laser Doppler vibrometer with squeezed light enhancement, \textit{Optics Letters} \textbf{48}, 5607--5610 (2023), \href{https://doi.org/10.1364/OL.494064}{doi:10.1364/OL.494064}.
+\bibitem{gewecke} P. Gewecke, J. Zander and R. Schnabel, Sensing the vibration of non-reflective surfaces with 10-dB-squeezed-light enhancement, \href{https://arxiv.org/abs/2501.06313}{arXiv:2501.06313} (2025).
+\end{thebibliography}
+\end{document}

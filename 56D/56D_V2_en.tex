@@ -1,0 +1,486 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=23mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,fancyhdr,hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\definecolor{primary}{RGB}{22,62,110}
+\definecolor{accent}{RGB}{180,55,45}
+\definecolor{muted}{RGB}{90,98,110}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Optimal Delayed Qubit Readout with Imperfect Memory Flags: When a Common Decision Threshold Suffices},
+  pdfauthor={}
+}
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{muted}Optimal Delayed Qubit Readout with Imperfect Memory Flags}
+\fancyhead[R]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{\vspace{-12pt}\Large\bfseries Optimal Delayed Qubit Readout with Imperfect Memory Flags:\\When a Common Decision Threshold Suffices}
+\author{}
+\date{\small V2\quad 2026-12-29}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+A qubit encodes a sign along one of two orthogonal axes. The axis and a noisy report of memory survival arrive only after an initial measurement must be chosen. When does the report change the optimal decision? We reduce the optimization over quantum instruments to two cutoffs in a sorted list of conditional depolarizing factors. Equal axis probabilities admit a common cutoff. With unequal probabilities, separate cutoffs can improve success from $91.2975\%$ to $91.7329\%$. For perfect transmission on survival and fixed conditional flag laws, the largest gain over ignoring the flag occurs where immediate measurement and untouched storage tie. This single-point test gives an exact error threshold of approximately $12.774\%$ for symmetric binary flags at equal priors. The threshold concerns the value of the report for this decision, even when the report remains informative about survival.
+\end{abstract}
+
+\section{What does a memory flag buy?}
+Consider two receivers using identical memories. One sees a status bit after storage. The other sees only the average channel. Both must commit to an initial measurement before learning which spin component matters. Assessing the bit by optimizing a different initial measurement for each report would give the first receiver information too early. We compare the two receivers under the same timing constraint.
+
+Delayed disclosure of the axis connects this problem to state discrimination with postmeasurement information \cite{ballester2006,gopal2010,carmeli2018,carmeli2022}. For the equal-prior unflagged depolarizing case we recover the benchmark of Wehner, Schaffner and Terhal \cite[Appendix B of the preprint]{wehner2008}. Sequential measurements and fidelity tradeoffs motivate retaining a partial record \cite{mohan2019,wei2021,banaszek2001}. Compatibility under loss and dimension-constrained simulation concern related resource questions \cite{skrzypczyk2015,sekatski2023,ioannou2022}. Here the objective is a specified sign score with a one-qubit memory limit and a late classical report. We derive its achievable value directly.
+
+Two questions have different answers. Can the axes share a decision rule? The answer depends on the prior. Can the flag ever improve success as survival varies? Under fixed conditional flag laws and ideal survival, a single evaluation suffices for any prior.
+
+\section{Timing, channel and decision modes}
+The sender chooses $i=X,Z$ with probabilities $p,q>0$, $p+q=1$, and an independent uniform sign $b=\pm1$. The receiver obtains one copy of $\rho_{i,b}=(I+b\sigma_i)/2$. A quantum instrument produces an unrestricted classical record and at most one residual qubit. No other quantum system persists. Only after storage are $i$ and a finite flag $h$ revealed. Every trial requires a guess. Write
+\[
+ B=2\Pr(\hat b=b)-1,\qquad M=\sqrt{p^2+q^2},\qquad
+ \mathcal E_h(T)=r_h T+(1-r_h)\operatorname{Tr}(T)I/2 .
+\]
+The flag probabilities $w_h$ are independent of the input and early record. Drop zero weights and sort $1\ge r_1\ge\cdots\ge r_H\ge0$. Equal factors can be merged, since their conditional channels coincide. A useful realization has survival probability $\eta$, conditional survival shrinkage $\lambda$, and replacement by $I/2$ on failure. If $x_h,y_h$ are flag probabilities given survival and failure respectively, then
+\begin{equation}
+ w_h=\eta x_h+(1-\eta)y_h,\qquad w_hr_h=\lambda\eta x_h .
+ \label{law}
+\end{equation}
+Failure provides no separately detectable vacuum. For binary reports let $f=y_+$ and $g=x_-$ denote false positives and false negatives.
+
+\begin{definition}
+At a fixed early branch, \emph{backup} returns a sign from classical information alone. \emph{Readout} uses two rank-one orthogonal projectors and assigns opposite signs to the outcomes. The basis and assignment may depend on the branch, axis and flag. A common cutoff $k$ selects readout for $h\le k$ and backup otherwise on both axes. The cutoff may depend on the early branch.
+\end{definition}
+Reading and discarding the outcome counts as backup. If free discarding counted as readout, one could always select readout on every flag and simulate either action. The restriction would then be vacuous.
+
+\section{Exact optimization with finite flags}
+Define the backup probability and the weighted readout strength by
+\[
+ A_k=\sum_{h>k}w_h,\qquad D_k=\sum_{h\le k}w_hr_h,\qquad 0\le k\le H .
+\]
+\begin{theorem}\label{thm:exact}
+For cutoffs $i,j$ on $X,Z$, put $a=pA_i,\ b=qD_j,\ c=qA_j,\ d=pD_i$ (here $b$ is a coefficient). The optimal bias is
+\begin{equation}
+ B_*=\max\left\{M,\ \max_{i,j:\,ac\le bd}
+   \left(\sqrt{a^2+b^2}+\sqrt{c^2+d^2}\right)\right\}.
+ \label{exact}
+\end{equation}
+A two-outcome instrument suffices. Restricting the inner maximum to $i=j$ gives the best common cutoff.
+\end{theorem}
+\begin{proof}[Proof of Theorem~\ref{thm:exact}]
+Refining the front-end instrument into single Kraus operators $\{K_r\}$ with $\sum_r K_r^\dagger K_r = I$ cannot decrease the receiver's classical information (since the classical backup is unrestricted). Write $K_r^\dagger K_r = t_r(I + \mathbf{s}_r \cdot \boldsymbol{\sigma})$ with $t_r \ge 0$, $\sum_r t_r = 1$, and $\|\mathbf{s}_r\| \le 1$. Conditioned on branch $r$, axis $i \in \{X, Z\}$, and flag $h$, the unnormalized weighted difference operator between $b=+1$ and $b=-1$ is
+\[
+  \Delta_{r,i,h} = \mathcal{E}_h\!\left(\frac{1}{2} K_r \sigma_i K_r^\dagger\right).
+\]
+Before $\mathcal{E}_h$, the Hermitian $2\times 2$ matrix $T = \frac{1}{2}K_r\sigma_i K_r^\dagger$ has trace $\operatorname{Tr}(T) = t_r s_{r,i}$ and determinant $\det(T) = -\frac{1}{4}t_r^2(1 - \|\mathbf{s}_r\|^2)$, so its traceless part has Bloch norm $t_r\sqrt{1 - \|\mathbf{s}_r\|^2 + s_{r,i}^2}$. The depolarizing channel $\mathcal{E}_h$ preserves the trace and scales the traceless part by $r_h \in [0,1]$. For any Hermitian $2\times 2$ matrix $\frac{1}{2}(\alpha I + \mathbf{w}\cdot\boldsymbol{\sigma})$, the trace norm is $\max(|\alpha|, \|\mathbf{w}\|)$. Hence
+\[
+  \|\Delta_{r,i,h}\|_1 = t_r \max\!\left(|s_{r,i}|,\; r_h\sqrt{1 - \|\mathbf{s}_r\|^2 + s_{r,i}^2}\right).
+\]
+Setting the out-of-plane component $s_{r,Y} = 0$ leaves the first term unchanged and can only increase or preserve the second. Letting $u_r = |s_{r,X}|$ and $v_r = |s_{r,Z}|$ ($u_r^2 + v_r^2 \le 1$), summing over $r, h, i$ with weights $w_h$ and $(p, q)$ gives
+\[
+  B \le \sum_r t_r F(u_r, v_r) \le \max_{u,v \ge 0,\ u^2+v^2 \le 1} F(u, v),
+\]
+where $F(u,v) = \sum_h w_h [p\max(u, r_h\sqrt{1-v^2}) + q\max(v, r_h\sqrt{1-u^2})]$. Conversely, for any feasible $(u,v)$, the two-outcome square-root instrument $K_\pm = \sqrt{(I \pm (u\sigma_X + v\sigma_Z))/2}$ achieves the exact value $F(u,v)$ on both branches, each with weight $1/2$.
+
+For clarity, arbitrary classical outputs obey the same bound. In finite dimension take the trace measure of the instrument's positive Choi matrix measure. Its matrix entries have densities relative to this measure. Columns of the measurable positive square root of the density give a Kraus refinement after reshaping. The weighted sum above becomes an integral. The attaining instrument is finite.
+
+For a weighted difference $(\alpha I+\mathbf w\cdot\boldsymbol\sigma)/2$, backup attains $|\alpha|$ and a projective readout along $\mathbf w$ attains $\|\mathbf w\|$ (any direction if zero). These exhaust the trace-norm optimum. For fixed $u,v$ the readout term increases with $r_h$, so the optimal readout sets are prefixes, with ties resolved consistently. With the two cutoffs fixed, the normalized planar objective is
+\begin{equation}
+ \Phi_{i,j}(u,v)=a u+b\sqrt{1-u^2}+c v+d\sqrt{1-v^2}.
+ \label{phi}
+\end{equation}
+The $Z$ readout contributes the radical in $u$ because an early $X$ measurement disturbs $Z$. Maximizing first over the square gives
+\[
+ u_*=\frac{a}{\sqrt{a^2+b^2}},\qquad v_*=\frac{c}{\sqrt{c^2+d^2}}\qquad (0/0:=0).
+\]
+The pair lies in the quarter disk exactly when $ac\le bd$. Otherwise concavity along a segment toward this pair puts a constrained maximum on the arc. There
+\[
+ \Phi_{i,j}=(a+d)u+(b+c)v\le pu+qv\le M
+\]
+since $A_k+D_k\le1$. All-backup attains $M$ at $(p,q)/M$. Finite maximization over cutoffs commutes with maximization over the disk. For common cutoffs the same branch bound applies with $i=j$, and the antipodal instrument attains it on both branches.
+\end{proof}
+
+\section{When can both axes share a cutoff?}
+\begin{theorem}\label{thm:common}
+For $p=q=1/2$ let $m=1/\sqrt2$. An optimal common cutoff exists, with
+\begin{equation}\label{eq:common_opt}
+ B_*=\max\left\{m,\ \max_{k:\, A_k\le D_k}\sqrt{A_k^2+D_k^2}\right\}.
+\end{equation}
+The instrument may be symmetric, with $u=v=A_k/\sqrt{A_k^2+D_k^2}$ for a winning positive-valued prefix, or $u=v=m$ for immediate measurement.
+\end{theorem}
+\begin{proof}[Proof of Theorem~\ref{thm:common}]
+Set $p = q = 1/2$ and $m = 1/\sqrt{2}$. For any feasible double-prefix pair with $(A, D) = (A_i, D_i)$ and $(C, E) = (A_j, D_j)$, feasibility reads $AC \le DE$, and the value is
+\[
+  F = \frac{1}{2}\bigl(\sqrt{A^2 + E^2} + \sqrt{C^2 + D^2}\bigr).
+\]
+If $A \le D$ and $C \le E$, the Cauchy--Schwarz inequality yields
+\[
+  F^2 \le \frac{1}{2}(A^2 + E^2 + C^2 + D^2) \le \max(A^2 + D^2,\; C^2 + E^2),
+\]
+so $F$ does not exceed the better of the two common prefixes $i$ and $j$. The case $A > D$ and $C > E$ is infeasible ($AC > DE$). By axis symmetry, it remains to check $A > D$ and $C \le E$.
+
+If $A \le 1/2$, then $D < A \le 1/2$ implies $A^2 + D^2 < 1/2 = m^2$, and the Cauchy--Schwarz bound again gives $F \le \max(m, \sqrt{C^2+E^2})$. If $A > 1/2$, increasing $D$ to $1-A$ only increases $F$ while relaxing feasibility to $AC \le (1-A)E$. If $C+E = 0$, then $F = (A+D)/2 \le 1/2 < m$. Otherwise, $A$ lies in the interval $[1/2,\, E/(C+E)]$, and
+\[
+  F \le g(A) \;\triangleq\; \frac{1}{2}\bigl(\sqrt{A^2 + E^2} + \sqrt{C^2 + (1-A)^2}\bigr).
+\]
+Since $g$ is convex in $A$ (a sum of Euclidean norms of affine functions), its maximum over $[1/2,\, E/(C+E)]$ is attained at one of the endpoints. At $A = 1/2$, $A^2 + (1-A)^2 = 1/2 = m^2$, so the Cauchy--Schwarz bound gives $g(1/2) \le \max(m, \sqrt{C^2+E^2})$. At $A = E/(C+E)$, we have $AC = (1-A)E$, so the unconstrained maximizers lie on the unit circle, yielding $g \le m$ (including the degenerate case $C=0, A=1$, where $g(1) = \sqrt{1+E^2}/2 \le m$). Therefore every feasible asymmetric pair is dominated by~\eqref{eq:common_opt}, which is manifestly reachable.
+\end{proof}
+
+\begin{theorem}\label{sep}
+For $p=\eta=4/5$, $\lambda=1$, $f=0$ and $g=3/10$, the unique maximizing cutoff pair is $(1,2)$. It beats the best common cutoff $(1,1)$ by approximately $0.43539$ percentage points in success probability.
+\end{theorem}
+\begin{proof}
+Equation~\eqref{law} gives $(w_+,w_-)=(14,11)/25$ and $(r_+,r_-)=(1,6/11)$. Thus $(A_k,D_k)$ runs through $(1,0),(11/25,14/25),(0,4/5)$. Table~\ref{enum} evaluates all nine policies. For $ac>bd$ the arc optimum is $\sqrt{(a+d)^2+(b+c)^2}$. The two largest entries are strictly ordered since
+\[
+ 25\sqrt{17}<103.1<\sqrt{2132}+\sqrt{3257}<103.3<104<56+\sqrt{2336}.
+\]
+These bounds follow by squaring the individual radical bounds to two decimal places. All other entries are below $103.1$.
+\end{proof}
+
+\begin{table}[!htb]\centering
+\caption{Fixed policies in Theorem~\ref{sep}. The middle column reports the exact scaled bias, including arc optima.}\label{enum}
+\begin{tabular}{lrr}\toprule
+$(i,j)$ & $125 B_{ij}$ & $100 P_{ij}$\\\midrule
+$(0,0),(0,1),(1,0)$ & $25\sqrt{17}$ & 91.2311\\
+$(0,2)$ & $\sqrt{10400}$ & 90.7922\\
+$(2,0)$ & $\sqrt{7025}$ & 83.5261\\
+$(1,1)$ & $\sqrt{2132}+\sqrt{3257}$ & 91.2975\\
+$(2,2)$ & $100$ & 90.0000\\
+$(2,1)$ & $14+\sqrt{6521}$ & 87.9011\\
+$(1,2)$ & $56+\sqrt{2336}$ & \textbf{91.7329}\\\bottomrule
+\end{tabular}
+\end{table}
+One winning instrument has $u=44/\sqrt{2336}$ and $v=0$. It records partial $X$ information but no $Z$ information. A negative flag leaves enough residual $Z$ information to justify readout while the $X$ backup is better. Uniqueness concerns the cutoff pair only.
+
+\section{Testing the value of a flag at one survival rate}
+Fix $\lambda=1$ throughout this section. With the report hidden, $H=1$ and $r_1=\eta$. The two mixed policies give $\sqrt{p^2+q^2\eta^2}$ and $\sqrt{q^2+p^2\eta^2}$, both at most $M$. Thus the unflagged optimum is $\max(M,\eta)$. With a perfect report, readout weakly dominates backup on survival and backup dominates on failure. Taking $A=1-\eta,D=\eta$ in Theorem~\ref{thm:exact} gives
+\[
+ B_{\rm perfect}=\begin{cases}
+ M,&\eta\le 1/2,\\
+ \sqrt{p^2 A^2+q^2D^2}+\sqrt{q^2 A^2+p^2D^2},&\eta>1/2 .
+ \end{cases}
+\]
+For $1/2<\eta<1$ the unique square maximizer is strictly inside the disk and improves on both the arc and the origin. At $\eta=1$ untouched storage ties.
+
+\begin{proposition}\label{point}
+Fix $p,q$ and both conditional laws $x,y$ in~\eqref{law} independently of $\eta$. Write $V(\eta)$ for the optimal flagged bias and $G(\eta)=V(\eta)-\max(M,\eta)$. Then
+\begin{equation}\label{chord}
+ 0\le G(\eta)\le G(M)\min\left\{\frac{\eta}{M},\frac{1-\eta}{1-M}\right\}.
+\end{equation}
+Thus the largest incremental success probability is $G(M)/2$. If positive it occurs only at $M$.
+\end{proposition}
+\begin{proof}
+Ignoring the flag is feasible. Fix a complete strategy including every final decision. Its bias is $\eta B_{\rm surv}+(1-\eta)B_{\rm fail}$ with constant conditional biases. Taking the supremum gives a convex $V$. At $\eta=0$ only the backup helps, and at $\eta=1$ storage is perfect, so $G(0)=G(1)=0$. The subtracted baseline is affine separately on $[0,M]$ and $[M,1]$. Convexity on each interval bounds $G$ by the chord joining its endpoint values.
+\end{proof}
+The convexity argument is elementary. The useful feature here is that the unflagged optimum has just one kink and matches both endpoints. Conditional shrinkages $r_h$ generally vary with $\eta$. Holding them fixed would describe another experiment.
+
+\subsection{A criterion for a measured flag distribution}
+For equal priors, sort by decreasing likelihood ratio $x_h/y_h$ (positive over zero comes first). Let $X_k,Y_k$ be the cumulative probabilities in the two laws. At $\eta=m$, $D_k=mX_k$ and $A_k=1-mX_k-(1-m)Y_k$. Some survival rate yields a strict gain if and only if at least one prefix satisfies
+\begin{equation}\label{roc}
+ X_k>m,\qquad
+ Y_k<\frac{1-mX_k-m\sqrt{1-X_k^2}}{1-m}.
+\end{equation}
+Indeed, $D_k\ge A_k$ and $A_k^2+D_k^2>m^2$ imply $D_k>1/2$, hence $X_k>m$. Solving the strict inequality for $Y_k$ gives the second test. Conversely $D_k>1/2$ guarantees $A_k\le1-D_k<D_k$. This test uses only the two conditional histograms.
+
+\subsection{Binary symmetric reports}
+Set $p=q=1/2$ and $f=g=t\in[0,1/2]$. The only potentially additional common policy reads on the positive report alone. Its parameters are
+\[
+ A=(1-t)-(1-2t)\eta,\quad D=(1-t)\eta,\quad L(t,\eta)=A^2+D^2 .
+\]
+It contributes $\sqrt L$ to the maximum when $D\ge A$, equivalently $\eta\ge\eta_0(t)=(1-t)/(2-3t)$.
+\begin{corollary}\label{crit}
+The flag gives zero incremental value for every $\eta$ if and only if
+\[
+ t\ge t_*=\frac{3-2\sqrt2}{7-4\sqrt2}\approx0.12773958 .
+\]
+\end{corollary}
+\begin{proof}
+By Proposition~\ref{point} it suffices to test $\eta=m$. Expansion gives
+\[
+ L(t,m)-m^2=\big[(2m-1)^2+m^2\big](t-1)(t-t_*).
+\]
+For $t\ge t_*$ the candidate cannot help even if feasible. For $t<t_*$ this expression is positive. Since $\eta_0'(t)=1/(2-3t)^2>0$ and $t_*<1/4$, we have $\eta_0(t)<\eta_0(1/4)=3/5<m$. Strict improvement persists on an open interval about $m$.
+\end{proof}
+
+Define $\eta_c(t)$ as the infimum of survival rates that strictly beat \emph{immediate measurement}. For $t<t_*$ it is the larger root of $L(t,\eta)=1/2$ since $L(t,\eta_0)\le1/2$ and $L(t,m)>1/2$. Otherwise $\eta_c=m$. For example $\eta_c(0.05)\approx0.61857686$. At $\eta=0.60$ the immediate strategy still ties the optimum.
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \y/\lab in {0/0.50,0.8/0.55,1.6/0.60,2.4/0.65,3.2/0.70}{
+\draw[black!12] (0,\y)--(10,\y);
+\node[left] at (0,\y) {\lab};}
+\draw[->] (0,0)--(10.5,0) node[right] {$t$};
+\draw[->] (0,0)--(0,3.9) node[above] {$\eta_c$};
+\foreach \x/\lab in {0/0,2.5/0.05,5/0.10,7.5/0.15,10/0.20}
+\node[below] at (\x,0){\lab};
+\draw[dashed,accent] (0,3.31371)--(10,3.31371) node[right] {$m$};
+\draw[dotted,accent,thick] (6.38698,0)--(6.38698,3.31371) node[above] {$t_*$};
+\draw[primary,very thick] plot coordinates {(0.000000,0.000000)
+(0.000160,0.014296)
+(0.000639,0.028593)
+(0.001437,0.042890)
+(0.002555,0.057189)
+(0.003992,0.071488)
+(0.005748,0.085790)
+(0.007824,0.100093)
+(0.010219,0.114399)
+(0.012934,0.128708)
+(0.015967,0.143019)
+(0.019321,0.157334)
+(0.022993,0.171653)
+(0.026985,0.185976)
+(0.031296,0.200303)
+(0.035927,0.214635)
+(0.040877,0.228972)
+(0.046146,0.243314)
+(0.051735,0.257662)
+(0.057642,0.272016)
+(0.063870,0.286376)
+(0.070416,0.300743)
+(0.077282,0.315117)
+(0.084468,0.329499)
+(0.091972,0.343888)
+(0.099797,0.358285)
+(0.107940,0.372690)
+(0.116403,0.387104)
+(0.125185,0.401527)
+(0.134286,0.415960)
+(0.143707,0.430402)
+(0.153447,0.444854)
+(0.163507,0.459316)
+(0.173886,0.473789)
+(0.184584,0.488273)
+(0.195601,0.502768)
+(0.206938,0.517274)
+(0.218594,0.531793)
+(0.230570,0.546323)
+(0.242865,0.560867)
+(0.255479,0.575423)
+(0.268413,0.589992)
+(0.281666,0.604575)
+(0.295238,0.619172)
+(0.309130,0.633783)
+(0.323341,0.648409)
+(0.337871,0.663049)
+(0.352721,0.677704)
+(0.367890,0.692375)
+(0.383378,0.707062)
+(0.399186,0.721765)
+(0.415313,0.736484)
+(0.431760,0.751221)
+(0.448526,0.765974)
+(0.465611,0.780745)
+(0.483015,0.795533)
+(0.500739,0.810340)
+(0.518782,0.825165)
+(0.537145,0.840009)
+(0.555827,0.854871)
+(0.574828,0.869754)
+(0.594149,0.884656)
+(0.613789,0.899578)
+(0.633748,0.914520)
+(0.654027,0.929483)
+(0.674625,0.944468)
+(0.695542,0.959473)
+(0.716779,0.974501)
+(0.738335,0.989550)
+(0.760210,1.004622)
+(0.782405,1.019717)
+(0.804919,1.034834)
+(0.827752,1.049976)
+(0.850905,1.065140)
+(0.874377,1.080329)
+(0.898169,1.095543)
+(0.922280,1.110781)
+(0.946710,1.126044)
+(0.971460,1.141333)
+(0.996528,1.156647)
+(1.021917,1.171987)
+(1.047624,1.187354)
+(1.073651,1.202748)
+(1.099997,1.218169)
+(1.126663,1.233618)
+(1.153648,1.249094)
+(1.180952,1.264598)
+(1.208576,1.280131)
+(1.236519,1.295693)
+(1.264782,1.311284)
+(1.293363,1.326905)
+(1.322264,1.342556)
+(1.351485,1.358237)
+(1.381025,1.373948)
+(1.410884,1.389691)
+(1.441062,1.405465)
+(1.471560,1.421270)
+(1.502377,1.437108)
+(1.533514,1.452978)
+(1.564970,1.468881)
+(1.596745,1.484817)
+(1.628839,1.500787)
+(1.661253,1.516790)
+(1.693987,1.532828)
+(1.727039,1.548900)
+(1.760411,1.565008)
+(1.794102,1.581150)
+(1.828113,1.597329)
+(1.862443,1.613543)
+(1.897092,1.629794)
+(1.932061,1.646082)
+(1.967349,1.662407)
+(2.002957,1.678769)
+(2.038883,1.695170)
+(2.075129,1.711609)
+(2.111695,1.728086)
+(2.148580,1.744603)
+(2.185784,1.761159)
+(2.223307,1.777755)
+(2.261150,1.794391)
+(2.299312,1.811068)
+(2.337794,1.827786)
+(2.376595,1.844546)
+(2.415715,1.861347)
+(2.455155,1.878190)
+(2.494914,1.895076)
+(2.534992,1.912005)
+(2.575390,1.928978)
+(2.616107,1.945994)
+(2.657143,1.963054)
+(2.698499,1.980159)
+(2.740174,1.997309)
+(2.782168,2.014504)
+(2.824482,2.031745)
+(2.867115,2.049032)
+(2.910067,2.066366)
+(2.953339,2.083747)
+(2.996930,2.101176)
+(3.040841,2.118652)
+(3.085071,2.136176)
+(3.129620,2.153749)
+(3.174488,2.171372)
+(3.219676,2.189043)
+(3.265183,2.206765)
+(3.311010,2.224537)
+(3.357156,2.242360)
+(3.403621,2.260234)
+(3.450406,2.278159)
+(3.497510,2.296137)
+(3.544933,2.314167)
+(3.592676,2.332250)
+(3.640738,2.350387)
+(3.689119,2.368577)
+(3.737820,2.386821)
+(3.786840,2.405120)
+(3.836179,2.423474)
+(3.885838,2.441884)
+(3.935816,2.460350)
+(3.986114,2.478872)
+(4.036730,2.497450)
+(4.087667,2.516086)
+(4.138922,2.534780)
+(4.190497,2.553532)
+(4.242391,2.572343)
+(4.294605,2.591213)
+(4.347138,2.610142)
+(4.399990,2.629131)
+(4.453161,2.648181)
+(4.506652,2.667291)
+(4.560463,2.686463)
+(4.614592,2.705696)
+(4.669041,2.724992)
+(4.723810,2.744351)
+(4.778897,2.763772)
+(4.834304,2.783258)
+(4.890031,2.802807)
+(4.946077,2.822421)
+(5.002442,2.842099)
+(5.059126,2.861844)
+(5.116130,2.881654)
+(5.173453,2.901530)
+(5.231096,2.921474)
+(5.289057,2.941484)
+(5.347339,2.961563)
+(5.405939,2.981709)
+(5.464859,3.001925)
+(5.524098,3.022209)
+(5.583657,3.042563)
+(5.643535,3.062987)
+(5.703732,3.083482)
+(5.764249,3.104047)
+(5.825085,3.124684)
+(5.886240,3.145393)
+(5.947715,3.166174)
+(6.009509,3.187029)
+(6.071622,3.207956)
+(6.134055,3.228957)
+(6.196807,3.250033)
+(6.259878,3.271183)
+(6.323269,3.292408)
+(6.386979,3.313708) (10,3.31371)};
+\fill[primary] (2.5,1.89723) circle (2pt) node[below right] {$0.61858$};
+\end{tikzpicture}
+\caption{Onset of improvement over immediate measurement. The flat segment continues to $t=1/2$. Above the curve, untouched storage may already suffice.}\label{fig}
+\end{figure}
+
+\section{Experimental interpretation and limitations}
+Randomly interleave the four input states at their specified probabilities. Record every trial, including timeouts, with the early outcome, storage time, raw status, axis and final guess. Predefine a fallback guess for missing outputs. Obtain independent survival labels on calibration trials and estimate the conditional channels with probe states spanning the Bloch sphere. Check that flag frequencies do not vary with the input or early branch. Freeze the policy before scoring a held-out batch.
+
+Compare the flagged policy with the optimized policy that ignores the report. At $t=0,\eta=0.60$ and equal priors, the predicted success rates are $P_1=(1+\sqrt{0.52})/2$ and $P_0=(1+m)/2$. With independent equal-sized arms, a normal approximation at critical magnitude $3$ gives the following per-arm planning estimate for power $1-\beta$, where $z$ is a standard normal quantile.
+\[
+ n\simeq\frac{(3+z_{1-\beta})^2[P_1(1-P_1)+P_0(1-P_0)]}{(P_1-P_0)^2}.
+\]
+About $45{,}000$ attempts give only about $50\%$ power. The estimates for $80\%$ and $90\%$ are $73{,}754$ and $91{,}613$. These exclude calibration uncertainty and drift. With finite data, use simultaneous uncertainty bounds across tested prefixes before claiming a strict gain from~\eqref{roc}.
+
+A visible vacuum, a pure reset, anisotropic relaxation or an extra coherent output changes the discrimination problem. If changing storage time changes the conditional flag laws, the single-point result cannot be applied across those times without a new argument.
+
+\section{Conclusion}
+Equal priors allow one cutoff despite the nonlinear dependence on the early measurement. Unequal priors can make one axis worth backing up more strongly than the other. At ideal survival coherence, the unflagged crossover is the most favorable operating point for testing the value of a fixed reporting channel. A report can predict survival yet never change the optimal score.
+
+\paragraph{Reproducibility.} The accompanying Python script checks the nine policies, the single-point bound, the cumulative-probability criterion and the symmetric threshold. These are model calculations. No device observations were used.
+
+\begin{thebibliography}{15}
+
+\bibitem{wehner2008}
+S.~Wehner, C.~Schaffner, and B.~M.~Terhal, ``Cryptography from noisy storage,'' \textit{Phys.\ Rev.\ Lett.} \textbf{100}, 220502 (2008); see Appendix~B of \href{https://arxiv.org/abs/0711.2895}{arXiv:0711.2895v3}.
+
+\bibitem{ballester2006}
+M.~A.~Ballester, S.~Wehner, and A.~Winter, ``State discrimination with post-measurement information,'' \textit{IEEE Trans.\ Inf.\ Theory} \textbf{54}, 4183--4198 (2008), \href{https://arxiv.org/abs/quant-ph/0608014}{arXiv:quant-ph/0608014}.
+
+\bibitem{gopal2010}
+D.~Gopal and S.~Wehner, ``Using postmeasurement information in state discrimination,'' \textit{Phys.\ Rev.\ A} \textbf{82}, 022326 (2010), \href{https://arxiv.org/abs/1003.0716}{arXiv:1003.0716}.
+
+\bibitem{carmeli2018}
+C.~Carmeli, T.~Heinosaari, and A.~Toigo, ``State discrimination with postmeasurement information and incompatibility of quantum measurements,'' \textit{Phys.\ Rev.\ A} \textbf{98}, 012126 (2018), \href{https://arxiv.org/abs/1804.09693}{arXiv:1804.09693}.
+
+\bibitem{carmeli2022}
+C.~Carmeli, T.~Heinosaari, and A.~Toigo, ``Quantum guessing games with posterior information,'' \textit{Rep.\ Prog.\ Phys.} \textbf{85}, 074001 (2022), \href{https://arxiv.org/abs/2107.11873}{arXiv:2107.11873}.
+
+\bibitem{skrzypczyk2015}
+P.~Skrzypczyk and D.~Cavalcanti, ``Loss-tolerant Einstein--Podolsky--Rosen steering for arbitrary-dimensional states: Joint measurability and unbounded violations under losses,'' \textit{Phys.\ Rev.\ A} \textbf{92}, 022354 (2015), \href{https://arxiv.org/abs/1502.04926}{arXiv:1502.04926}.
+
+\bibitem{mohan2019}
+K.~Mohan, A.~Tavakoli, and N.~Brunner, ``Sequential random access codes and self-testing of quantum measurement instruments,'' \textit{New J.\ Phys.} \textbf{21}, 083034 (2019), \href{https://arxiv.org/abs/1905.06726}{arXiv:1905.06726}.
+
+\bibitem{wei2021}
+S.~Wei \textit{et al.}, ``Certification of three black boxes with unsharp measurements using $3\to 1$ sequential quantum random access codes,'' \textit{New J.\ Phys.} \textbf{23}, 053014 (2021), \href{https://arxiv.org/abs/2103.03075}{arXiv:2103.03075}.
+
+\bibitem{banaszek2001}
+K.~Banaszek, ``Fidelity balance in quantum operations,'' \textit{Phys.\ Rev.\ Lett.} \textbf{86}, 1366 (2001), \href{https://arxiv.org/abs/quant-ph/0003123}{arXiv:quant-ph/0003123}.
+
+\bibitem{sekatski2023}
+P.~Sekatski, ``Compatibility of projective measurements subject to white noise and loss,'' \href{https://arxiv.org/abs/2304.08548}{arXiv:2304.08548}, \textit{Phys. Rev. A} \textbf{109}, 022215 (2024).
+
+\bibitem{ioannou2022}
+M.~Ioannou \textit{et al.}, ``Simulability of high-dimensional quantum measurements,'' \href{https://arxiv.org/abs/2202.12980}{arXiv:2202.12980}, \textit{Phys. Rev. Lett.} \textbf{129}, 190401 (2022).
+
+\end{thebibliography}
+
+\end{document}

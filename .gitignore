@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.hdf5
+*.h5
+.DS_Store
+*.log
+*.out
+*.aux
+*.synctex.gz
+*.xdv
+build/
