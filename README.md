@@ -2,6 +2,8 @@
 
 **什么时候值得再测一次或等待？逐轮测量何时能达到联合测量的最小错误率？如何设计探针配对？** 这些笔记从不同假设出发，研究量子读出与测量设计。
 
+本仓库的研究主要由 GPT 辅助完成。
+
 Independent, AI-assisted research notes with reproducible calculations. These working drafts have not been peer reviewed. The numbers below are model predictions or numerical checks. No new hardware measurements are reported.
 
 | 问题 | 读者可以核对的结论 | 入口 |
@@ -46,4 +48,4 @@ To include Table 4, follow [the data instructions](repeated-displacement-readout
 
 A counterexample, a different baseline, or a failed reproduction is useful. Include the note ID, section, model parameters, command, Python version and observed result. Please omit credentials and private device logs.
 
-The manuscripts retain their V2 text. The repository guides add interpretation, related work and reproducibility checks. AI tools assisted drafting, analysis and verification. No open-source license is attached to this snapshot. External data remain with the cited providers.
+The two original manuscripts retain their V2 text. The repository guides add interpretation, related work and reproducibility checks. AI tools assisted drafting, analysis and verification. No open-source license is attached to this snapshot. External data remain with the cited providers.
