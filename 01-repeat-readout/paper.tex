@@ -1,7 +1,10 @@
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
-\usepackage{amsmath,amsthm,booktabs}
-\usepackage[hidelinks]{hyperref}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,tikz,pgfplots,caption}
+\pgfplotsset{compat=1.18}
+\definecolor{primary}{RGB}{24,68,118}
+\definecolor{accent}{RGB}{184,74,42}
+\usepackage[colorlinks=true,linkcolor=primary,citecolor=primary,urlcolor=primary,pdftitle={How repeated access to a shared displacement changes the cost of homodyne discrimination},pdfauthor={Xing-Yu Ma}]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newcommand{\E}{\mathrm{E}}
 \newcommand{\Var}{\mathrm{Var}}
@@ -13,10 +16,11 @@
 \setlength{\emergencystretch}{2em}
 \raggedbottom
 \title{How repeated access to a shared displacement\\ changes the cost of homodyne discrimination}
-\author{}\date{}
+\author{Xing-Yu Ma}
+\date{January 2, 2027}
 \begin{document}
 \maketitle
-\vspace{-3em}
+
 \begin{abstract}
 How much does squeezing reduce the number of probe calls when a random displacement persists across several probes? We study two known distributions, one measured quadrature and a common batch size for all events. For readout variance $v$ and frequency parameter $\beta$, the event count at fixed success scales as $\exp[4\beta^2v/(m+4v)]$ uniformly in the number $m$ of calls per event. Allowing order $\beta^2v$ calls per event reduces the optimal total cost from exponential to order $\beta^2v$ at fixed $v$. At $\beta=4.5$ and success $2/3$, a single read per event gives a vacuum-to-squeezed cost ratio above 1,100 for 8.54 dB squeezing. With up to 128 reads, numerical likelihood convolution gives 445 versus 65 calls. The comparison counts fresh probes of a common latent value. It does not establish an equal-energy or unrestricted quantum advantage.
 \end{abstract}
@@ -114,57 +118,100 @@ At the Bayes threshold zero the Gaussian approximation instead gives success
 $[\Phi(-\sqrt n\,\mu_0/\sigma_0)+\Phi(\sqrt n\,\mu_1/\sigma_1)]/2$.
 Neither approximation guarantees the target, particularly with five or six events.
 
-\begin{center}
+\begin{table}[!htbp]
+\centering
+\caption{Single-read planning counts ($M=1$). Each event costs one call.}
+\label{tab:single_read}
 \begin{tabular}{rrrr}
 \toprule
 $\beta$ & Vacuum & 7.69 dB & 8.54 dB\\
 \midrule
-2.5 &375&29&22\\
-3.5 &42,135&331&188\\
-4.5 &25,177,770&8,466&3,324\\
+2.5 & 375 & 29 & 22\\
+3.5 & 42,135 & 331 & 188\\
+4.5 & 25,177,770 & 8,466 & 3,324\\
 \bottomrule
 \end{tabular}
-\par\smallskip\small Table 1. Single-read planning counts. Each event costs one call.
-\end{center}
+\end{table}
 
 At $\beta=4.5$, Eq.~(\ref{bounds}) gives vacuum counts in $[15{,}984{,}359,110{,}051{,}494]$ and 8.54 dB counts in $[2{,}111,14{,}529]$ by numerical evaluation. Thus the conservative ratio exceeds 1,100. The ratio of plans is about 7,575. Drawing 3,000 trials per hypothesis at the 3,324-event design gave 2,067 and 1,979 correct decisions, respectively (67.43\% overall, seed 5602).
 
-\begin{center}\small
+\begin{table}[!htbp]
+\centering\small
+\caption{Plan-minimizing calls and batch sizes at $\beta=4.5$. Affinity bounds $[C_-, C_+]$ apply to the true fixed-design minima; $M$ is an upper limit on reads per event.}
+\label{tab:cap_calls}
 \begin{tabular}{rrrrrr}
 \toprule
 &\multicolumn{2}{c}{Vacuum}&\multicolumn{2}{c}{8.54 dB}&Plan ratio\\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 $M$ & Calls ($m$)& $[C_-,C_+]$ & Calls ($m$)& $[C_-,C_+]$ & Vac./sq.\\
 \midrule
-2 &3,383,148 (2)&[2,147,826, 14,787,662]&388 (2)&[248, 1696]&8,719.5\\
-4 &231,528 (4)&[146,988, 1,012,004]&112 (4)&[72, 484]&2,067.2\\
-8 &15,848 (8)&[10,064, 69,248]&70 (7)&[48, 296]&226.4\\
-16&2,128 (16)&[1360, 9296]&65 (13)&[42, 280]&32.7\\
-32&704 (32)&[448, 3040]&65 (13)&[42, 280]&10.8\\
-64&472 (59)&[300, 2046]&65 (13)&[42, 280]&7.3\\
-128&450 (75)&[292, 1992]&65 (13)&[42, 280]&6.9\\
+2 & 3,383,148 (2) & [2,147,826, 14,787,662] & 388 (2) & [248, 1,696] & 8,719.5\\
+4 & 231,528 (4) & [146,988, 1,012,004] & 112 (4) & [72, 484] & 2,067.2\\
+8 & 15,848 (8) & [10,064, 69,248] & 70 (7) & [48, 296] & 226.4\\
+16 & 2,128 (16) & [1,360, 9,296] & 65 (13) & [42, 280] & 32.7\\
+32 & 704 (32) & [448, 3,040] & 65 (13) & [42, 280] & 10.8\\
+64 & 472 (59) & [300, 2,046] & 65 (13) & [42, 280] & 7.3\\
+128 & 450 (75) & [292, 1,992] & 65 (13) & [42, 280] & 6.9\\
 \bottomrule
 \end{tabular}
-\par\smallskip Table 2. Plan-minimizing calls and batch sizes at $\beta=4.5$. Affinity bounds apply to the true fixed-design minima. $M$ is an upper limit.
-\end{center}
+\end{table}
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[
+  width=0.90\linewidth,
+  height=6.5cm,
+  xlabel={Per-event repeat cap $M$ (calls per shared displacement)},
+  ylabel={Plan-minimizing total calls $C_{\mathrm{plan}}$ ($\beta=4.5$, $t=2/3$)},
+  xmin=0.8, xmax=160,
+  ymin=40, ymax=5e7,
+  xtick={1,2,4,8,16,32,64,128},
+  xticklabels={1,2,4,8,16,32,64,128},
+  grid=major,
+  grid style={dashed,gray!30},
+  legend pos=north east,
+  legend style={font=\small,fill=white,fill opacity=0.9,draw=gray!50},
+  label style={font=\small},
+  tick label style={font=\small}
+]
+\addplot[color=primary,thick,mark=*,mark size=2pt] coordinates {
+  (1,25177770) (2,3383148) (4,231528) (8,15848) (16,2128) (32,704) (64,472) (128,450)
+};
+\addlegendentry{Vacuum receiver ($v=1$)}
+
+\addplot[color=accent,thick,mark=square*,mark size=2pt] coordinates {
+  (1,3324) (2,388) (4,112) (8,70) (16,65) (32,65) (64,65) (128,65)
+};
+\addlegendentry{8.54 dB squeezed ($v=0.140$)}
+
+\node[font=\footnotesize,color=primary,anchor=west] at (axis cs:1.18,1.8e7) {Ratio $>1{,}100\times$ at $M=1$};
+\node[font=\footnotesize,color=accent,anchor=north east] at (axis cs:125,380) {Ratio $=6.85\times$ at $M=128$};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Total probe-call budget versus per-event repeat cap $M$ at $\beta=4.5$ and target success $t=2/3$ (Tables~\ref{tab:single_read}--\ref{tab:cap_calls}). Allowing repeated access to a shared displacement collapses the vacuum-to-squeezed call ratio from over $1{,}100\times$ at $M=1$ to $6.85\times$ (445 vs.\ 65 exact calls) at $M=128$.}
+\label{fig:cost_vs_M}
+\end{figure}
+
 Both optimal costs are nonincreasing in $M$ by inclusion of policy sets. This alone implies no monotonicity of their ratio. Even the planning ratio increases from one to two reads. At $M=128$ the affinity bounds give a ratio no larger than $1992/42<47.5$.
 
 \subsection{Numerical search below a candidate budget}
 For each proposed cost $C$ and $1\le m\le\min(M,C-1)$ we tested $n=\lfloor(C-1)/m\rfloor$. This covers all cheaper designs because an optimal receiver can ignore additional events. We discarded a point if the affinity upper bound on success was below 0.66. For every remaining point we convolved the distribution of the log likelihood under the null using Eq.~(\ref{risk}) and Appendix~\ref{num}. We separately evaluated the proposed design.
 
-\begin{center}
+\begin{table}[!htbp]
+\centering\small
+\caption{Largest cheaper upper estimate and passing design for each probe ($\beta=4.5, M=128$). Ranges are rounded outwards and cover binning alone; the search includes all 64-call alternatives for squeezing.}
+\label{tab:conv_search}
 \begin{tabular}{lrrrrr}
 \toprule
 Probe & $m$ & $n$ & Calls & Success estimate & Binning range\\
 \midrule
-Vacuum &74&6&444&0.666476&[0.666445, 0.666507]\\
-Vacuum &89&5&445&0.666740&[0.666736, 0.666744]\\
-8.54 dB &9&7&63&0.666059&[0.666026, 0.666093]\\
-8.54 dB &13&5&65&0.669743&[0.669739, 0.669747]\\
+Vacuum & 74 & 6 & 444 & 0.666476 & [0.666445, 0.666507]\\
+Vacuum & 89 & 5 & 445 & 0.666740 & [0.666736, 0.666744]\\
+8.54 dB & 9 & 7 & 63 & 0.666059 & [0.666026, 0.666093]\\
+8.54 dB & 13 & 5 & 65 & 0.669743 & [0.669739, 0.669747]\\
 \bottomrule
 \end{tabular}
-\par\smallskip\small Table 3. Each pair shows the largest cheaper upper estimate and a passing design. Ranges are rounded outwards and cover binning alone. The search includes all 64-call alternatives for squeezing.
-\end{center}
+\end{table}
 
 For vacuum the lower estimate at 445 calls clears the target by only about $7\times10^{-5}$. For squeezing the separation is wider. The numerical minima are 445 and 65 calls, a ratio of $6.85$ to two decimal places, for $\beta=4.5,M=128$. These are numerical results within the stated policy class, without certified floating-point bounds.
 
@@ -181,24 +228,25 @@ With a perfect reference, constant within-event values and independent noise, th
 \paragraph{A negative control using public records.}
 We used the Gaussian and three-peak 100-mode records from DTU~\cite{data,liu}. These files concern a different multimode task. We ask only whether adjacent columns can defensibly be relabeled as repeats. We regressed calculated $X$ on targeted $X$, targeted $P$ and an intercept by ordinary least squares on the first 50 Gaussian rows (500,000 entries). We froze the coefficients and evaluated both files on their final 50 rows. The residual is calculated $X$ minus this fitted value. Each 10,000-column row was partitioned into consecutive 100-column groups, then into nonoverlapping blocks of $m$ within each group. For $m=16$ we dropped the last four columns of each group from both variances. The grouping assumes no temporal ordering.
 
-\begin{center}
-\small
+\begin{table}[!htbp]
+\centering\small
+\caption{Ratios of pooled variances with 2.5th and 97.5th percentiles over 2,000 resamples of whole held-out rows within each DTU file (seed 5604).}
+\label{tab:dtu_control}
 \begin{tabular}{lrrr}
 \toprule
 File & $m$ & $D_x$ [bootstrap range] & $D_r$ [bootstrap range]\\
 \midrule
-Gaussian & 2 & 2.01 [2.00, 2.01]&1.99 [1.98, 2.00]\\
-&4&4.02 [3.99, 4.04]&3.95 [3.91, 3.98]\\
-&16&15.95 [15.78, 16.13]&15.48 [15.24, 15.72]\\
-&100&102.86 [98.64, 107.29]&93.67 [90.22, 97.33]\\
-Three-peak &2&1.99 [1.99, 2.00]&1.99 [1.98, 1.99]\\
-&4&3.99 [3.96, 4.02]&3.96 [3.93, 3.98]\\
-&16&15.90 [15.65, 16.16]&15.71 [15.46, 15.97]\\
-&100&101.43 [98.36, 105.03]&92.24 [88.45, 96.17]\\
+Gaussian & 2 & 2.01 [2.00, 2.01] & 1.99 [1.98, 2.00]\\
+& 4 & 4.02 [3.99, 4.04] & 3.95 [3.91, 3.98]\\
+& 16 & 15.95 [15.78, 16.13] & 15.48 [15.24, 15.72]\\
+& 100 & 102.86 [98.64, 107.29] & 93.67 [90.22, 97.33]\\
+Three-peak & 2 & 1.99 [1.99, 2.00] & 1.99 [1.98, 1.99]\\
+& 4 & 3.99 [3.96, 4.02] & 3.96 [3.93, 3.98]\\
+& 16 & 15.90 [15.65, 16.16] & 15.71 [15.46, 15.97]\\
+& 100 & 101.43 [98.36, 105.03] & 92.24 [88.45, 96.17]\\
 \bottomrule
 \end{tabular}
-\par\smallskip Table 4. Ratios of pooled variances with 2.5th and 97.5th percentiles over 2,000 resamples of whole held-out rows within each file (seed 5604).
-\end{center}
+\end{table}
 The resampling describes sensitivity to row composition conditional on the fitted calibration. It does not capture reference error, calibration uncertainty or dependence between rows. At 16 reads the targeted variance falls almost sixteenfold in both files. The averages remove much of the target variation itself. These records give no empirical support for interpreting such blocks as repeated access to one displacement. They do not test the predicted operating points.
 
 \section{A prospective test of the access assumption}
@@ -240,21 +288,23 @@ At matched signal gain, use squeezed variance $r=10^{-0.854}$, illustrative anti
 \]
 If the angle fluctuates, the marginal noise is generally a mixture. Substituting a mean variance need not preserve the likelihood.
 
-\begin{center}
+\begin{table}[!htbp]
+\centering\small
+\caption{Single-read sensitivity at $\beta=4.5$. The final column truncates $B_{-,\vac}/B_{+,\squ}$ down to two decimals; values below one leave the comparison unresolved by this lower bound.}
+\label{tab:sensitivity}
 \begin{tabular}{rrrrrr}
 \toprule
 $\eta$ & $\theta$ & $u$ & $v_{\squ}$ & Squeezed plan & Ratio lower bound\\
 \midrule
-1.0&$0^\circ$&0&0.140&3,324&1100.16\\
-0.9&$1^\circ$&0.02&0.250&58,199&66.97\\
-0.8&$3^\circ$&0.05&0.396&573,320&7.45\\
-0.6&$5^\circ$&0.10&0.656&5,393,962&0.91\\
-0.5&$8^\circ$&0.10&0.822&12,855,328&0.38\\
-0.5&$12^\circ$&0.10&1.010&25,959,874&0.19\\
+1.0 & $0^\circ$ & 0 & 0.140 & 3,324 & 1100.16\\
+0.9 & $1^\circ$ & 0.02 & 0.250 & 58,199 & 66.97\\
+0.8 & $3^\circ$ & 0.05 & 0.396 & 573,320 & 7.45\\
+0.6 & $5^\circ$ & 0.10 & 0.656 & 5,393,962 & 0.91\\
+0.5 & $8^\circ$ & 0.10 & 0.822 & 12,855,328 & 0.38\\
+0.5 & $12^\circ$ & 0.10 & 1.010 & 25,959,874 & 0.19\\
 \bottomrule
 \end{tabular}
-\par\smallskip\small Table 5. Single-read sensitivity at $\beta=4.5$. The final column truncates $B_{-,\vac}/B_{+,\squ}$ down to two decimals. A value below one leaves the comparison unresolved by this lower bound.
-\end{center}
+\end{table}
 
 \paragraph{Gain as a competing intervention.}
 If the signal can be multiplied by $g$ before a fixed additive vacuum noise source, referring the observation back to the input gives variance $1/g^2$. Matching the ideal 8.54 dB case requires $g\simeq2.67$. This comparison requires preserved linearity and an admissible exposure. Rescaling a recorded voltage multiplies its noise as well.

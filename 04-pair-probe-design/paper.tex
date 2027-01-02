@@ -1,0 +1,421 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24, 68, 118}
+\definecolor{accent}{RGB}{184, 74, 42}
+\definecolor{muted}{RGB}{95, 105, 118}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Optimal Experimental Design with Pairwise Quantum Probes in Fixed-Excitation Subspaces},
+  pdfauthor={Xing-Yu Ma}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Herm}{\mathrm{Herm}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\braket}[2]{\langle #1 \vert #2 \rangle}
+\newcommand{\ketbra}[2]{\lvert #1 \rangle\langle #2 \rvert}
+\newcommand{\vket}[1]{\lvert #1 )}
+\newcommand{\vbra}[1]{( #1 \rvert}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{primary!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\title{\textbf{Optimal Experimental Design with Pairwise Quantum Probes\\ in Fixed-Excitation Subspaces}}
+\author{Xing-Yu Ma}
+\date{January 2, 2027}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A binary quantum detector restricted to a fixed-excitation subspace $\mathcal{H}_{n,k}$ of dimension $d = \binom{n}{k}$ is specified by a single unknown positive operator-valued measure (POVM) effect $0 \le E \le I$. We determine how well the full linear response of $E$ can be conditioned when each probe state has entanglement depth at most two (a convex mixture of pure product states over disjoint site blocks of size at most two), while the pairing geometry may vary across trials. By symmetrization over site permutations and local fourth-root phases, the continuous optimal-design problem reduces exactly to a finite linear program over the number $r \in \{0, \dots, k\}$ of balanced two-site pairs. We diagonalize the resulting frame operator explicitly via distance matrices of the Johnson association scheme and their Eberlein polynomial eigenvalues. At half filling ($n = 2k$), we construct an exact primal optimal design supported solely on the two largest pair counts $r \in \{k-1, k\}$ together with a matching two-row dual certificate valid for all $k \ge 1$. The optimal squared condition number satisfies $\kappa_*^2 / \binom{2k}{k} \to 2\sqrt{2} \approx 2.8284$, compared with $(d+1)/d \to 1$ for unrestricted Haar-random pure states. Thus, restricting probes to entanglement depth at most two incurs only a constant asymptotic factor of $2\sqrt{2}$ in worst-case full-detector conditioning. We provide an exact rational-arithmetic verification script for $1 \le k \le 50$ and clarify why this full-reconstruction spectral constant does not directly determine the sample complexity of a targeted binary acceptance test.
+\end{abstract}
+
+\section{Introduction and Related Work}
+
+Many physical platforms—including excitation-preserving superconducting circuits, neutral-atom arrays in the Rydberg-blockade or number-conserving regimes, and linear-optical interferometers—naturally confine state preparation and readout to a fixed-excitation subspace $\mathcal{H}_{n,k}$ of an $n$-qubit register. Within a fixed particle-number sector, single-site operations cannot generate superpositions between distinct computational basis states because every local coherent rotation must commute with the local occupation number. Creating coherences inside $\mathcal{H}_{n,k}$ therefore requires at least two-site operations acting on pairs of sites.
+
+A fundamental experimental-design question arises when characterizing an unknown binary detector (a single POVM effect $0 \le E \le I$) acting on $\mathcal{H}_{n,k}$: if each trial prepares a probe state of entanglement depth at most two—meaning no more than pairwise entanglement across disjoint two-site blocks, though the choice of pairing may change between trials—how well conditioned can the resulting linear tomographic map be, and how much conditioning is lost relative to unrestricted global entanglement?
+
+Two lines of prior work are closely related yet solve distinct problems:
+\begin{itemize}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Number-conserving randomized measurements.} Hearth, Flynn, Chandran, and Laumann~\cite{Hearth2023} established informational completeness and analyzed the frame spectrum of local classical shadow tomography under particle-number conservation. In their setting, each shot yields a full bitstring outcome from a randomized measurement basis.
+  \item \textbf{Quantum detector tomography.} Xiao, Wang, Dong, and Zhang~\cite{Xiao2021} investigated condition-number and estimation-error criteria for quantum detector tomography, including two-step adaptive schemes, without imposing a fixed-excitation pairwise preparation constraint.
+\end{itemize}
+
+The present work combines a strict particle-number and depth-two preparation constraint with a binary-outcome detector model in which each trial returns a single Bernoulli bit of mean $\Tr(E\rho)$. Our optimization variable is the probability distribution over allowed probe preparations, and our objective is the condition number $\kappa$ of the probability-weighted design matrix (equivalently, maximizing the smallest eigenvalue of the symmetrized Hilbert--Schmidt frame operator). We assume equal preparation cost across all allowed probes, known relative phases, arbitrary pair connectivity, and independent trials. We do not optimize the number of distinct measurement settings, the trace of the inverse frame ($A$-optimality), or the hardware overhead of reconfiguring pairings between shots.
+
+\takeaway{Main Finding}{At half filling ($n=2k$), an exact optimal pairwise probe design mixes only $r=k-1$ and $r=k$ balanced pairs and achieves $\kappa_*^2/\binom{2k}{k} \to 2\sqrt{2}$—within a constant factor $2\sqrt{2}$ of unrestricted Haar-random entangled probes.}
+
+\section{Model and Main Result}
+
+Let $[n] = \{1,\dots,n\}$, and let $\mathcal{H}_{n,k} = \mathrm{span}\{\ket{S} : S \subseteq [n],\, \lvert S \rvert = k\}$ denote the $k$-excitation subspace of $(\mathbb{C}^2)^{\otimes n}$, with dimension $d = \binom{n}{k}$. By particle--hole complement symmetry, we restrict without loss of generality to $1 \le k \le n/2$.
+
+\begin{definition}[Binary detector and pairwise probe class]
+A binary detector on $\mathcal{H}_{n,k}$ is specified by an unknown Hermitian operator $E \in \Herm(\mathcal{H}_{n,k})$ satisfying $0 \le E \le I$. On input probe state $\rho$, a single trial produces a Bernoulli outcome with success probability $\Tr(E\rho)$. The \emph{pairwise probe class} $\mathcal{P}_{n,k}$ consists of all convex mixtures of pure states $\ket{\psi}\bra{\psi}$ supported in $\mathcal{H}_{n,k}$ that factorize as tensor products over a partition of $[n]$ into disjoint blocks of size at most two.
+\end{definition}
+
+Equip the $d^2$-dimensional real vector space $\Herm(\mathcal{H}_{n,k})$ with the Hilbert--Schmidt inner product $(A \vert B) = \Tr(A^\dagger B)$. For a probability distribution $\mu$ over labeled probes $\rho \in \mathcal{P}_{n,k}$, define the frame operator $G$, its rescaled form $M$, and the squared condition number $\kappa^2$:
+\begin{equation}
+  G = \E_{\rho \sim \mu}\!\left[\vket{\rho}\vbra{\rho}\right], \qquad M = d G, \qquad \kappa^2(\mu) = \frac{\lambda_{\max}(G)}{\lambda_{\min}(G)},
+  \label{eq:frame_def}
+\end{equation}
+where we set $\kappa^2(\mu) = \infty$ if $G$ is singular. Since the probability-weighted design operator $A$ maps $E \mapsto (\sqrt{\mu(\rho)}\,\Tr(\rho E))_\rho$ and satisfies $A^\dagger A = G$, $\kappa(\mu)$ is precisely the spectral condition number of the weighted linear estimation map.
+
+\begin{definition}[Symmetrized $r$-pair design]
+For $0 \le r \le k$, the \emph{$r$-pair design} $\mu_r$ prepares a state by choosing a uniformly random partition of $[n]$ into $r$ disjoint pairs, $k-r$ occupied singletons $\ket{1}$, and $n-k-r$ empty singletons $\ket{0}$. On each of the $r$ pairs, it prepares the balanced Bell-like state $(\ket{10} + e^{i\theta}\ket{01})/\sqrt{2}$ with independent phases $\theta$ drawn uniformly from the fourth roots of unity $\{0, \pi/2, \pi, 3\pi/2\}$.
+\end{definition}
+
+\begin{theorem}[Exact optimal design at half filling]
+\label{thm:main}
+Let $n = 2k$ ($k \ge 1$), and define $H, \beta, z$ according to $k \bmod 4$ by Table~\ref{tab:params}. Among all probe distributions supported on $\mathcal{P}_{2k,k}$, an optimal design is achieved by mixing only the $(k-1)$-pair and $k$-pair designs with probabilities
+\begin{equation}
+  p(k-1) = \frac{k}{k+\beta}, \qquad p(k) = \frac{\beta}{k+\beta}.
+  \label{eq:opt_weights}
+\end{equation}
+Its optimal squared condition number is
+\begin{equation}
+  \kappa_*^2 = 2^k \left[ z \binom{k}{H} + \binom{k}{H-1} \right].
+  \label{eq:opt_kappa}
+\end{equation}
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact parameters $(H, \beta, z)$ for Theorem~\ref{thm:main} across residue classes of $k \bmod 4$.}
+\label{tab:params}
+\begin{tabular}{lccc}
+\toprule
+Case & $H$ & $\beta$ & $z$ \\
+\midrule
+$k \equiv 0, 2 \pmod 4$ ($k$ even) & $k/2$ & $1$ & $1$ \\
+$k \equiv 1 \pmod 4$ & $(k+1)/2$ & $2$ & $H/(H+1)$ \\
+$k \equiv 3 \pmod 4$ & $(k-1)/2$ & $2/(H+2)$ & $(H+2)/(H+1)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}
+Theorem~\ref{thm:main} is an existence and optimality certificate; it does not assert uniqueness of the optimal probe distribution (for example, $k$-pair designs with continuous $U(1)$ local phases produce the same second moment $G$).
+\end{remark}
+
+\section{Symmetrization Reduction and Block Spectrum}
+
+We first show that optimizing over arbitrary distributions on $\mathcal{P}_{n,k}$ reduces without loss of optimality to convex combinations of the $k+1$ canonical designs $\{\mu_r\}_{r=0}^k$.
+
+\begin{lemma}[Symmetrization reduction]
+\label{lem:reduction}
+Minimizing $\kappa^2(\mu)$ over all distributions on $\mathcal{P}_{n,k}$ is attained by a convex combination $\mu = \sum_{r=0}^k p_r \mu_r$.
+\end{lemma}
+
+\begin{proof}
+For every normalized state $\rho$ on $\mathcal{H}_{n,k}$, the Rayleigh quotient along the normalized identity $I/\sqrt{d}$ is $\vbra{I/\sqrt{d}} G \vket{I/\sqrt{d}} = \E[(\Tr \rho)^2]/d = 1/d$, so $\lambda_{\max}(G) \ge 1/d$ universally. Splitting any mixed state $\rho = \sum_i q_i \rho_i$ into labeled pure components adds a positive semidefinite covariance $\sum_i q_i \vket{\rho_i}\vbra{\rho_i} - \vket{\rho}\vbra{\rho} \succeq 0$ to $G$, which can only preserve or increase $\lambda_{\min}(G)$.
+
+Averaging $G$ over the finite symmetry group generated by site permutations $S_n$ and local diagonal unitaries with entries in $\{1, i, -1, -i\}$ preserves the probe class $\mathcal{P}_{n,k}$ and, by concavity of $\lambda_{\min}$, preserves or increases $\lambda_{\min}(G)$. After permutation and phase averaging, $\E[\rho] = I/d$. For any $X \in \Herm(\mathcal{H}_{n,k})$ and pure state $\rho = \ket{\psi}\bra{\psi}$, Cauchy--Schwarz yields $(\Tr \rho X)^2 = \bra{\psi}X\ket{\psi}^2 \le \bra{\psi}X^2\ket{\psi} = \Tr(\rho X^2)$; taking expectations gives $\vbra{X}G\vket{X} \le \Tr(X^2)/d$. Thus $\lambda_{\max}(G) = 1/d$, reaching its universal lower bound, and minimizing $\kappa^2(\mu)$ is equivalent to maximizing $\lambda_{\min}(M) = d\,\lambda_{\min}(G)$.
+
+Now consider any pure product state $\ket{\psi} \in \mathcal{P}_{n,k}$. Because $\ket{\psi}$ is an eigenstate of the total number operator $\sum_B N_B$, the sum of the block number variances $\sum_B \mathrm{Var}_{\psi}(N_B)$ vanishes; hence every block $B$ has definite particle number $N_B \in \{0, 1, 2\}$. Blocks with $N_B \in \{0,2\}$ are computational basis singletons (or pairs of identical singletons). On any two-site block with $N_B = 1$, write the state as $\sqrt{p}\ket{10} + e^{i\phi}\sqrt{1-p}\ket{01}$ with $p \in [0,1]$. After averaging over the two-site swap and fourth-root local phases, the second-moment operator on this pair has diagonal-square mean $\frac{1}{2} - p(1-p)$, while both the diagonal cross-term $(\ketbra{10}{10} \otimes \ketbra{01}{01})$ and squared coherence $(\ketbra{10}{01} \otimes \ketbra{01}{10})$ have mean $p(1-p)$. Comparing with the balanced pair ($p = 1/2$, diagonal square $1/4$, cross/coherence $1/4$) and the uniform computational endpoint ($p \in \{0,1\}$, diagonal square $1/2$, cross/coherence $0$), we observe that this second moment is identically the convex mixture placing weight $4p(1-p)$ on a balanced pair and weight $1 - 4p(1-p)$ on a uniformly chosen basis endpoint. Applying this substitution independently on each nontrivial pair and averaging over $S_n$ yields a convex combination of the designs $\mu_r$ ($r = 0, \dots, k$). Finally, averaging over fourth roots of unity annihilates all phase factors $e^{i m \theta}$ with $m \in \{\pm 1, \pm 2\}$, which are the only phase exponents appearing in the second moment $\rho \otimes \rho^*$.
+\end{proof}
+
+To compute the exact spectrum of $M_r = d G(\mu_r)$, we work in the complex matrix-unit basis $\{\ketbra{S}{T} : \lvert S \rvert = \lvert T \rvert = k\}$ of $\mathbb{C}^{d \times d}$. Phase averaging over local fourth roots retains only pairs of matrix units $(\ketbra{S}{T}, \ketbra{S'}{T'})$ with identical ordered site differences $(S \setminus T, T \setminus S) = (S' \setminus T', T' \setminus S')$. Fix an ordered difference $(U, V)$ of disjoint subsets with $\lvert U \rvert = \lvert V \rvert = \ell \in \{0, \dots, k\}$, and set
+\begin{equation}
+  a = k - \ell, \qquad b = n - k - \ell.
+\end{equation}
+Here and throughout, binomial coefficients outside their standard range are taken to be zero. The remaining spectator indices $W = S \cap T$ range over all $a$-subsets of the remaining $a+b = n - 2\ell$ sites. On this $\binom{a+b}{a}$-dimensional invariant block, let $A_s$ denote the $s$-th distance matrix of the Johnson association scheme $J(a+b, a)$~\cite{Delsarte1973}, whose $(W, W')$ entry is $1$ if $\lvert W \setminus W' \rvert = s$ and $0$ otherwise.
+
+\begin{lemma}[Block decomposition of $M_r$]
+\label{lem:block_spectrum}
+For each ordered difference $(U, V)$ of size $\ell$, the corresponding block of $M_r$ vanishes for $r < \ell$, and for $r \ge \ell$ equals
+\begin{equation}
+  M_r^{(\ell)} = \frac{\binom{r}{\ell}}{2^r \binom{k}{\ell}\binom{n-k}{\ell}} \sum_{s=0}^{r-\ell} \frac{\binom{r-\ell}{s}}{\binom{a}{s}\binom{b}{s}}\, A_s.
+  \label{eq:M_block}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For any fixed $r$-pair state $\rho$, each of the $r$ balanced pairs contributes a factor of $1/2$ to both diagonal and off-diagonal entries of $\rho$. A matrix unit $\ketbra{S}{T}$ with $\lvert S \setminus T \rvert = \ell$ can be supported on $\rho$ only if the $\ell$ site-exchanges between $S$ and $T$ match $\ell$ of the $r$ balanced pairs (and none of the remaining $k-r$ occupied or $n-k-r$ empty singletons). In particular, the block vanishes when $r < \ell$. For $r \ge \ell$, the total squared Hilbert--Schmidt mass of $\rho$ at exchange distance $\ell$ is $\binom{r}{\ell}/2^r$, distributed uniformly across all $d \binom{k}{\ell}\binom{n-k}{\ell}$ ordered pairs $(S, T)$ with $\lvert S \setminus T \rvert = \ell$ after $S_n$-symmetrization.
+
+Conditional on a fixed ordered difference $(U, V)$ occurring on $\ell$ pairs of $\rho$, a partner matrix unit $\ketbra{S'}{T'}$ with the same ordered difference $(U, V)$ and spectator overlap $\lvert W \setminus W' \rvert = s$ is obtained by flipping $s$ of the remaining $r - \ell$ balanced pairs from $\ket{10}$ to $\ket{01}$ (or vice versa). Because both ket and bra flip the same spectator pairs, the relative phase factors cancel identically, so every such partner enters with positive sign. There are $\binom{r-\ell}{s}$ ways to choose $s$ flipped pairs, and under uniform site permutations these partners are distributed evenly over the $\binom{a}{s}\binom{b}{s}$ distance-$s$ neighbors of $W$ in $J(a+b, a)$. Multiplying by $d$ cancels the factor $d$ in the denominator and yields~\eqref{eq:M_block}.
+\end{proof}
+
+By standard spectral theory of the Johnson association scheme~\cite{Delsarte1973}, the distance matrices $A_s$ ($0 \le s \le a$) commute and share common eigenspaces indexed by $j \in \{0, \dots, a\}$, with eigenvalues given by the Eberlein polynomials:
+\begin{equation}
+  \theta_s(j) = [x^s]\,(1-x)^j \sum_{i \ge 0} \binom{a-j}{i}\binom{b-j}{i} x^i.
+  \label{eq:eberlein}
+\end{equation}
+For completeness, we recall a short self-contained derivation. Let $U_t$ be the incidence matrix between $t$-subsets and $a$-subsets of an $(a+b)$-element set. The distance-$s$ entries of $U_t U_t^*$ equal $\binom{a-s}{t}$, so by triangularity $\{U_t U_t^*\}_{t=0}^a$ spans the distance algebra. On the Boolean subset lattice, let $R$ be the raising operator (adding one element) and $D = R^*$ the lowering operator. Direct counting gives the commutator $DR - RD = (a+b-2h)I$ on level $h$, whence $D R^u v = u(a+b-2j-u+1) R^{u-1} v$ for any $v \in \ker D_j$. Since $U_t = R^{a-t}/(a-t)!$ on level $t$, each $A_s$ acts as a scalar on $R^{a-j}\ker D_j$. Because $a \le (a+b)/2$, the commutator ensures injectivity of $R$ below the middle level, so the orthogonal subspaces $R^{a-j}\ker D_j$ ($0 \le j \le a$) exhaust level $a$. Evaluating the scalar on a lifted kernel vector formed by the product of $j$ occupancy differences $(\mathbf{1}_{u_m} - \mathbf{1}_{v_m})$ on $j$ disjoint pairs gives~\eqref{eq:eberlein}: at an $a$-subset containing the first element of each pair, exchanging the chosen endpoint of a pair multiplies the vector by $-1$ (contributing $-x$), while exchanging free sites contributes the two binomial factors $\binom{a-j}{i}\binom{b-j}{i}x^i$.
+
+The global multiplicity of the $(\ell, j)$ eigenspace in $\Herm(\mathcal{H}_{n,k})$ is $\binom{n}{\ell}\binom{n-\ell}{\ell}\bigl[\binom{a+b}{j}-\binom{a+b}{j-1}\bigr]$, where conjugate blocks $(U, V)$ and $(V, U)$ account for both real Hermitian coordinates. Substituting $\theta_s(j)$ for $A_s$ in~\eqref{eq:M_block} produces a finite real array $L_{\ell,j;r}$, and Lemma~\ref{lem:reduction} reduces the entire optimal-design problem to the finite linear program
+\begin{equation}
+  \max_{p \in \Delta_{k+1}} \min_{\substack{0 \le \ell \le k \\ 0 \le j \le k-\ell}} \sum_{r=0}^k p_r L_{\ell,j;r}.
+  \label{eq:lp}
+\end{equation}
+Notice that for $r = \ell$, only the $s=0$ term survives in~\eqref{eq:M_block} with $A_0 = I$, so $M_\ell^{(\ell)}$ is a positive multiple of the identity; hence any mixture assigning positive weight to every $r \in \{0,\dots,k\}$ has full rank.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Specialize now to half filling $n = 2k$, so that $b = a = k - \ell$. Re-index the columns by $h = k - r \in \{0, \dots, k\}$ and the rows by $(a, j)$ with $0 \le j \le a \le k$, writing $L_{a,j;h}$ for the eigenvalue of $M_{k-h}$ on the $(\ell = k-a, j)$ eigenspace. Using $\binom{k-h}{k-a}\binom{a-h}{s} = \binom{a}{s}\binom{a-s}{h}\binom{k}{a}/\binom{k}{h}$ (noting that $L_{a,j;h}=0$ for $h > a$), Lemma~\ref{lem:block_spectrum} simplifies to
+\begin{equation}
+  2^k L_{a,j;h} = \frac{2^h}{\binom{k}{a}\binom{k}{h}} \sum_{s=0}^{a-h} \theta_s(j) \frac{\binom{a-s}{h}}{\binom{a}{s}},
+  \label{eq:half_fill_L}
+\end{equation}
+where $\theta_s(j) = [x^s](1-x)^j \sum_{i=0}^{a-j} \binom{a-j}{i}^2 x^i$. We prove Theorem~\ref{thm:main} by establishing matching primal lower and dual upper bounds on the linear program~\eqref{eq:lp}.
+
+\subsection{Primal Lower Bound}
+
+Define the Bernstein polynomial
+\begin{equation}
+  P_j(t) = \sum_{s=0}^a \theta_s(j)\, t^s (1-t)^{a-s}, \qquad t \in [0,1].
+\end{equation}
+Setting $x = t/(1-t)$ in~\eqref{eq:eberlein} and multiplying by $(1-t)^a$ yields the exact identity
+\begin{equation}
+  P_j(t) = (1-2t)^j Q_{a-j}(t), \qquad Q_m(t) \coloneqq \sum_{i=0}^m \binom{m}{i}^2 t^i (1-t)^{m-i}.
+  \label{eq:Pj_factor}
+\end{equation}
+Using the Beta-integral identities
+\begin{equation}
+  \int_0^1 t^s (1-t)^{a-s}\,dt = \frac{1}{(a+1)\binom{a}{s}}, \qquad
+  \int_0^1 (1-2t)\,t^s (1-t)^{a-s}\,dt = \frac{a-2s}{(a+1)(a+2)\binom{a}{s}},
+\end{equation}
+we compute for the proposed two-column mixture $p(k) = \beta/(k+\beta)$ ($h=0$) and $p(k-1) = k/(k+\beta)$ ($h=1$):
+\begin{align}
+  2^k \binom{k}{a}(k+\beta)\bigl[p(k) L_{a,j;0} + p(k-1) L_{a,j;1}\bigr]
+  &= \sum_{s=0}^a \theta_s(j)\,\frac{\beta + 2(a-s)}{\binom{a}{s}} \nonumber\\
+  &= (a+1)\int_0^1 \bigl[a + \beta + (a+2)(1-2t)\bigr]\, P_j(t)\,dt.
+  \label{eq:primal_integral}
+\end{align}
+
+Observe two elementary properties of $Q_m(t)$ on $[0,1]$:
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \emph{Symmetry:} $Q_m(1-t) = Q_m(t)$ for all $t \in [0,1]$.
+  \item \emph{Lower bound:} Since $\binom{m}{i}^2 \ge \binom{m}{i}$ for all integers $0 \le i \le m$, the binomial theorem gives $Q_m(t) \ge \sum_{i=0}^m \binom{m}{i} t^i (1-t)^{m-i} = 1$, with equality when $m = 0$ ($j = a$).
+\end{enumerate}
+
+Substituting~\eqref{eq:Pj_factor} into~\eqref{eq:primal_integral}, the odd-power term in $(1-2t)$ integrates to zero by symmetry of $Q_{a-j}(t)$ around $t = 1/2$, while the even-power term is bounded below by replacing $Q_{a-j}(t) \ge 1$ and using $\int_0^1 (1-2t)^{2q}\,dt = 1/(2q+1)$:
+\begin{itemize}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item For even $j$: the right-hand side of~\eqref{eq:primal_integral} is at least $(a+1)(a+\beta)/(j+1)$, with equality at $j=a$ (when $a$ is even).
+  \item For odd $j$: the right-hand side of~\eqref{eq:primal_integral} is at least $(a+1)(a+2)/(j+2)$, with equality at $j=a$ (when $a$ is odd).
+\end{itemize}
+Because $0 < \beta \le 2$ in all cases of Table~\ref{tab:params}, we verify for every fixed $a \in \{0,\dots,k\}$ that both expressions are minimized at the largest admissible $j$:
+\begin{itemize}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item If $a$ is even: for any even $j \le a$, $(a+1)(a+\beta)/(j+1) \ge a+\beta$; for any odd $j \le a-1$, $(a+1)(a+2)/(j+2) \ge a+2 \ge a+\beta$.
+  \item If $a$ is odd: for any odd $j \le a$, $(a+1)(a+2)/(j+2) \ge a+1$; for any even $j \le a-1$, $(a+1)(a+\beta)/(j+1) \ge \frac{a+1}{a}(a+\beta) > a+1$.
+\end{itemize}
+Hence for every $a$, the minimum over $j \in \{0,\dots,a\}$ is attained at $j=a$ with exact value $a + c_a$, where $c_a = \beta$ for even $a$ and $c_a = 1$ for odd $a$.
+
+It remains to minimize $f(a) = (a + c_a)/\binom{k}{a}$ over $0 \le a \le k$. Direct substitution from Table~\ref{tab:params} verifies $f(H) = f(H-1) = (k+\beta)/Z$, where $Z = z\binom{k}{H} + \binom{k}{H-1}$. For $0 \le a \le k-2$, since $c_{a+2} = c_a$, the sign of $f(a+2) - f(a)$ equals the sign of
+\begin{equation}
+  \Delta(a) \coloneqq \frac{(a+1)(a+2)(a+2+c_a)}{a+c_a} - (k-a)(k-a-1).
+  \label{eq:delta_a}
+\end{equation}
+We check the sign of $\Delta(a)$ across all ranges:
+\begin{itemize}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \emph{Upper branch ($a \ge H$):} Since $k \le 2H+1$, we have $k-a \le a+1$, and because $a+2+c_a > a+c_a$, $(a+1)(a+2)\frac{a+2+c_a}{a+c_a} > (a+1)a \ge (k-a)(k-a-1)$, so $\Delta(a) > 0$.
+  \item \emph{Boundary $a = H-1$:} We need $\Delta(H-1) \ge 0$ only to compare $H-1$ with $H+1$. For $k \in \{2H-1, 2H\}$, $k-a \le a+2$ already implies $\Delta(a) > 0$. For $k = 2H+1$ ($k \equiv 3 \pmod 4$), $H$ is odd so $a = H-1$ is even and $c_a = \beta = 2/(H+2) \le 1$; substituting $k-a = a+3$ gives $\frac{(a+1)(a+2)(a+2+c_a)}{a+c_a} - (a+3)(a+2) = \frac{(a+2)(2(1-c_a)a + 2 - c_a)}{a+c_a} \ge 0$.
+  \item \emph{Lower branch ($1 \le a \le H-2$):} Whenever $k - a \ge a + 4$, using $c_a > 0$ gives $(a+1)(a+2)\frac{a+2+c_a}{a+c_a} \le (a+1)(a+2)^2/a \le (a+4)(a+3) \le (k-a)(k-a-1)$, so $\Delta(a) \le 0$. The sole exception with $k-a < a+4$ is $k = 2H-1$ ($k \equiv 1 \pmod 4$) and $a = H-2$, where $H$ is odd so $a$ is odd, $c_a = 1$, and $k-a = a+3$: direct substitution gives $(a+1)(a+2)\frac{a+3}{a+1} - (a+3)(a+2) = 0$.
+  \item \emph{Endpoint $a = 0$:} For $H \ge 2$, $f(0) \ge f(2)$ reduces to $\beta \binom{k}{2} \ge 2 + \beta$, which holds directly from Table~\ref{tab:params} for all $k \ge 4$. For $H = 1$ ($k \in \{1,2,3\}$), direct substitution verifies $\min_a f(a) = f(H) = f(H-1)$.
+\end{itemize}
+Therefore $\min_{a,j} [p(k)L_{a,j;0} + p(k-1)L_{a,j;1}] = 1/(2^k Z)$, establishing the primal upper bound $\kappa_*^2 \le 2^k Z$.
+
+\subsection{Dual Upper Bound}
+
+Assign nonnegative dual weights proportional to $z\binom{k}{H}$ and $\binom{k}{H-1}$ to the two rows $(a,j) = (H,H)$ and $(H-1,H-1)$, respectively, normalized by $Z = z\binom{k}{H} + \binom{k}{H-1}$. For $j = a$,~\eqref{eq:eberlein} gives $\theta_s(a) = (-1)^s \binom{a}{s}$, so the binomial factor $\binom{a}{s}$ cancels in~\eqref{eq:half_fill_L} and yields
+\begin{equation}
+  2^k \binom{k}{a} L_{a,a;h} = \frac{2^h}{\binom{k}{h}}\, S(a,h), \qquad S(a,h) \coloneqq \sum_{s=0}^{a-h} (-1)^s \binom{a-s}{h}.
+  \label{eq:S_def}
+\end{equation}
+By alternating monotonicity of $\binom{a-s}{h}$, $S(a,h) \ge 0$ for all $0 \le h \le a$, and by Pascal's identity telescoping pairwise terms,
+\begin{equation}
+  S(H, h) + S(H-1, h) = \binom{H}{h}.
+  \label{eq:S_sum}
+\end{equation}
+Consequently, the dual-weighted column average satisfies $\frac{1}{Z}[z\binom{k}{H} L_{H,H;h} + \binom{k}{H-1} L_{H-1,H-1;h}] \le \frac{1}{2^k Z}$ for a given $h \in \{0,\dots,k\}$ if and only if
+\begin{equation}
+  2^h \bigl[\binom{H}{h} + (z-1) S(H,h)\bigr] \le \binom{k}{h}.
+  \label{eq:dual_ineq}
+\end{equation}
+For $h > H$, both rows vanish and~\eqref{eq:dual_ineq} is trivial. For $h \in \{0, 1\}$, we have $S(H,0) = (1 + (-1)^H)/2$ and $S(H,1) = \lceil H/2 \rceil$, and direct substitution from Table~\ref{tab:params} yields exact equality in~\eqref{eq:dual_ineq} across all three cases. For $2 \le h \le H$:
+\begin{itemize}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \emph{Case $k = 2H$ ($k$ even):} Here $z = 1$, and~\eqref{eq:dual_ineq} reduces to $2^h \binom{H}{h} \le \binom{2H}{h}$, which holds because $\frac{2(H-m)}{2H-m} \le 1$ for every $0 \le m < h$.
+  \item \emph{Case $k = 2H-1$ ($k \equiv 1 \pmod 4$):} Here $H$ is odd and $z = H/(H+1) < 1$. At $h = 2 \le H$, $S(H,2) = (H^2-1)/4$, giving $4[\binom{H}{2} - \frac{1}{H+1}\frac{H^2-1}{4}] = (2H-1)(H-1) = \binom{2H-1}{2}$ (exact equality!). For $h \ge 3$, since $(z-1)S(H,h) \le 0$, it suffices that $2^h \binom{H}{h}/\binom{2H-1}{h} \le 1$. At $h=3$, this ratio is $\frac{4H(H-2)}{(2H-1)(2H-3)} < 1$, and multiplying by $\frac{2(H-h)}{2H-1-h} < 1$ shows the ratio strictly decreases for all $h \ge 3$.
+  \item \emph{Case $k = 2H+1$ ($k \equiv 3 \pmod 4$):} Here $z = (H+2)/(H+1) > 1$. Using $S(H,h) \le \binom{H}{h}$, the left-hand side of~\eqref{eq:dual_ineq} is at most $z 2^h \binom{H}{h}$. At $h=2$, $z \cdot 4\binom{H}{2}/\binom{2H+1}{2} = \frac{2(H+2)(H-1)}{(2H+1)(H+1)} < 1$, and multiplying by $\frac{2(H-h)}{2H+1-h} < 1$ preserves the inequality for all $2 \le h \le H$.
+\end{itemize}
+Because every column $h \in \{0,\dots,k\}$ satisfies~\eqref{eq:dual_ineq}, LP weak duality yields $\lambda_{\min}(M) \le 1/(2^k Z)$ for all probe distributions on $\mathcal{P}_{2k,k}$, hence $\kappa_*^2 \ge 2^k Z$. Combining with the primal bound completes the proof of Theorem~\ref{thm:main}. \qed
+
+\section{Asymptotics, Numerical Certificates, and Scope}
+
+\begin{corollary}[Asymptotic constant-factor overhead]
+\label{cor:asymptotics}
+As $k \to \infty$ at half filling ($d = \binom{2k}{k}$),
+\begin{equation}
+  \lim_{k \to \infty} \frac{\kappa_*^2}{d} = 2\sqrt{2} \approx 2.828427.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+For every residue class in Table~\ref{tab:params}, $H = k/2 + O(1)$ and $z = 1 + O(1/k)$. By Stirling's approximation, $\binom{k}{H} \sim \binom{k}{H-1} \sim 2^k / \sqrt{\pi k/2}$ and $d = \binom{2k}{k} \sim 4^k / \sqrt{\pi k}$, whence $\kappa_*^2 = 2^k[z\binom{k}{H} + \binom{k}{H-1}] \sim 2 \cdot 4^k / \sqrt{\pi k / 2} = 2\sqrt{2}\, d$.
+\end{proof}
+
+By contrast, for unrestricted pure states on $\mathcal{H}_{2k,k}$, the Haar-random pure-state ensemble yields $M_{\mathrm{Haar}}(I) = I$ and $M_{\mathrm{Haar}}(X) = \frac{1}{d+1}X$ on traceless Hermitian operators $X$, attaining the universal lower bound $\kappa_{\mathrm{Haar}}^2 = d+1$, i.e., $\kappa_{\mathrm{Haar}}^2 / d = (d+1)/d \to 1$. Figure~\ref{fig:scaling} compares the exact pairwise-probe ratio $\kappa_*^2 / d$ against $(d+1)/d$ for $1 \le k \le 30$, clearly displaying both the convergence to $2\sqrt{2}$ and the characteristic mod-$4$ oscillation induced by the boundary parameter $\beta$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\linewidth,
+  height=6.8cm,
+  xlabel={Excitation number $k$ (half filling $n = 2k$, $d = \binom{2k}{k}$)},
+  ylabel={Normalized squared condition number $\kappa^2 / d$},
+  xmin=0.5, xmax=30.5,
+  ymin=0.85, ymax=3.05,
+  xtick={1,5,10,15,20,25,30},
+  ytick={1.0,1.5,2.0,2.5,2.82843},
+  yticklabels={$1.0$,$1.5$,$2.0$,$2.5$,$2\sqrt{2}$},
+  grid=major,
+  grid style={dashed, gray!30},
+  legend pos=south east,
+  legend style={font=\small, fill=white, fill opacity=0.9, draw=gray!50},
+  label style={font=\small},
+  tick label style={font=\small}
+]
+
+\addplot[
+  color=primary,
+  thick,
+  mark=*,
+  mark size=1.8pt
+] coordinates {
+  (1,1.50000) (2,2.00000) (3,2.20000) (4,2.28571) (5,2.22222)
+  (6,2.42424) (7,2.41492) (8,2.50629) (9,2.43258) (10,2.56061)
+  (11,2.52287) (12,2.59923) (13,2.53425) (14,2.62812) (15,2.58658)
+  (16,2.65053) (17,2.59430) (18,2.66843) (19,2.62843) (20,2.68305)
+  (21,2.63397) (22,2.69523) (23,2.65799) (24,2.70552) (25,2.66214)
+  (26,2.71434) (27,2.67995) (28,2.72197) (29,2.68317) (30,2.72865)
+};
+\addlegendentry{Optimal pairwise probes ($\kappa_*^2 / d$)}
+
+\addplot[
+  color=accent,
+  thick,
+  dashed,
+  domain=0.5:30.5
+] {2.828427};
+\addlegendentry{Asymptotic limit $2\sqrt{2} \approx 2.8284$}
+
+\addplot[
+  color=muted,
+  thick,
+  mark=square*,
+  mark size=1.4pt
+] coordinates {
+  (1,1.50000) (2,1.16667) (3,1.05000) (4,1.01429) (5,1.00397)
+  (6,1.00108) (7,1.00029) (8,1.00008) (9,1.00002) (10,1.00001)
+  (11,1.00000) (12,1.00000) (13,1.00000) (14,1.00000) (15,1.00000)
+  (16,1.00000) (17,1.00000) (18,1.00000) (19,1.00000) (20,1.00000)
+  (21,1.00000) (22,1.00000) (23,1.00000) (24,1.00000) (25,1.00000)
+  (26,1.00000) (27,1.00000) (28,1.00000) (29,1.00000) (30,1.00000)
+};
+\addlegendentry{Unrestricted Haar bound $(d+1)/d$}
+
+\end{axis}
+\end{tikzpicture}
+\caption{Normalized squared condition number $\kappa_*^2 / d$ of the optimal depth-two pairwise probe design at half filling ($n=2k$) compared with the unrestricted Haar-random lower bound $(d+1)/d$. The dip at $k \equiv 1 \pmod 4$ reflects the jump $\beta = 2$ in Table~\ref{tab:params}, while all residue classes converge monotonically within each branch to $2\sqrt{2}$.}
+\label{fig:scaling}
+\end{figure}
+
+Table~\ref{tab:exact_values} records representative exact values verified in rational arithmetic by the accompanying script \texttt{certificate.py} (which checks every primal row $(a,j)$ and every dual column $h$ for $1 \le k \le 50$ and outputs \texttt{certificate.csv}). Notice that these are exact combinatorial LP verifications rather than physical state-vector simulations of $2k$-qubit hardware.
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact optimal $(k-1)$-pair weight $p(k-1)$, squared condition number $\kappa_*^2$, and ratio $\kappa_*^2 / d$ at half filling $n = 2k$, verified in exact rational arithmetic via \texttt{certificate.py}.}
+\label{tab:exact_values}
+\begin{tabular}{rrrrr}
+\toprule
+$k$ & $d = \binom{2k}{k}$ & $p(k-1)$ & $\kappa_*^2$ & $\kappa_*^2 / d$ \\
+\midrule
+1  & 2               & $1/3$   & 3                  & 1.500000 \\
+2  & 6               & $2/3$   & 12                 & 2.000000 \\
+3  & 20              & $9/11$  & 44                 & 2.200000 \\
+4  & 70              & $4/5$   & 160                & 2.285714 \\
+5  & 252             & $5/7$   & 560                & 2.222222 \\
+7  & 3,432           & $35/37$ & 8,288              & 2.414918 \\
+10 & 184,756         & $10/11$ & 473,088            & 2.560610 \\
+20 & 137,846,528,820 & $20/21$ & 369,849,532,416    & 2.683053 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Operational scope and limitations]
+At the balanced detector point $E = I/2$, the single-shot Fisher information matrix is $4G$. Consequently, $\kappa_*^2 / d \to 2\sqrt{2}$ quantifies the worst-case local linear estimation penalty across all Hilbert--Schmidt directions for \emph{full} detector reconstruction. Two distinctions are essential when translating this result to practice:
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \emph{Full reconstruction vs.\ targeted acceptance testing.} The $2\sqrt{2}$ constant compares the worst-case direction of pairwise probes against the worst-case direction of Haar-random probes (both of which scale as $O(d)$ in $\kappa^2$). It does \emph{not} imply a $2\sqrt{2}$ shot multiplier for testing a single prescribed hypothesis or estimating a targeted high-order coherence observable, where an entangled probe aligned with the target can outperform pairwise probes exponentially in $k$.
+  \item \emph{Hardware extensions.} Extending the closed-form LP analysis beyond half filling ($n > 2k$), incorporating planar or nearest-neighbor connectivity graphs (which break full $S_n$ symmetry), optimizing $A$-optimality ($\Tr G^{-1}$), or accounting for unequal preparation and switching costs remain open design problems.
+\end{enumerate}
+\end{remark}
+
+\begin{thebibliography}{9}
+
+\bibitem{Hearth2023}
+S.~N. Hearth, M.~O. Flynn, A.~Chandran, and C.~R. Laumann,
+``Efficient Local Classical Shadow Tomography with Number Conservation,''
+\href{https://arxiv.org/abs/2311.09291}{arXiv:2311.09291} (2023).
+
+\bibitem{Xiao2021}
+S.~Xiao, Y.~Wang, D.~Dong, and J.~Zhang,
+``Optimal and two-step adaptive quantum detector tomography,''
+\href{https://arxiv.org/abs/2106.09255}{arXiv:2106.09255} (2021).
+
+\bibitem{Delsarte1973}
+P.~Delsarte,
+\emph{An Algebraic Approach to the Association Schemes of Coding Theory},
+Philips Research Reports Supplements, No.~10 (1973).
+
+\end{thebibliography}
+
+\end{document}

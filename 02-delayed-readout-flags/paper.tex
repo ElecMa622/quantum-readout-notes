@@ -15,7 +15,7 @@
   citecolor=primary,
   urlcolor=primary,
   pdftitle={Optimal Delayed Qubit Readout with Imperfect Memory Flags: When a Common Decision Threshold Suffices},
-  pdfauthor={}
+  pdfauthor={Xing-Yu Ma}
 }
 \newtheorem{definition}{Definition}
 \newtheorem{theorem}{Theorem}
@@ -29,8 +29,8 @@
 \renewcommand{\headrulewidth}{0.4pt}
 
 \title{\vspace{-12pt}\Large\bfseries Optimal Delayed Qubit Readout with Imperfect Memory Flags:\\When a Common Decision Threshold Suffices}
-\author{}
-\date{\small V2\quad 2026-12-29}
+\author{Xing-Yu Ma}
+\date{January 2, 2027}
 \begin{document}
 \maketitle
 \thispagestyle{plain}
@@ -219,7 +219,9 @@ Define $\eta_c(t)$ as the infimum of survival rates that strictly beat \emph{imm
 \draw[black!12] (0,\y)--(10,\y);
 \node[left] at (0,\y) {\lab};}
 \draw[->] (0,0)--(10.5,0) node[right] {$t$};
-\draw[->] (0,0)--(0,3.9) node[above] {$\eta_c$};
+\node[below=14pt] at (5,0) {\footnotesize Symmetric flag error rate $t$};
+\draw[->] (0,0)--(0,3.9) node[above] {$\eta_c(t)$};
+\node[rotate=90,above=26pt] at (0,1.8) {\footnotesize Critical survival threshold $\eta_c(t)$};
 \foreach \x/\lab in {0/0,2.5/0.05,5/0.10,7.5/0.15,10/0.20}
 \node[below] at (\x,0){\lab};
 \draw[dashed,accent] (0,3.31371)--(10,3.31371) node[right] {$m$};

@@ -1,0 +1,544 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Hcl}{H_{\mathrm{cl}}}
+
+\title{\textbf{Entanglement Depth and the Cost of Binary Phase Tests under Correlated Dephasing}}
+\author{Xing-Yu Ma}
+\date{January 2, 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine how many fresh, independently prepared probe states of bounded entanglement depth $D$ are required to replace a decoherence-protected macroscopic superposition in a binary phase-sign test, with no inter-trial quantum memory and arbitrary classical adaptive feedback. On an even open chain of $n=2k$ qubits subject to independent dephasing on adjacent occupation sums and a normalized staggered field $\pm \pi g(x)/(2n)$, we establish a trial-complexity bound uniform in the single-edge coherence retention factor $r = e^{-\tau} \in [0,1]$ for every fixed preparation depth $D \ge 2$:
+\[
+N_* = \Theta_D\!\left(\min\left\{2^{\lceil n/b \rceil - 1},\; \frac{n^2}{r^2},\; \frac{n}{r^4}\right\}\right),
+\]
+where $b = 2\lfloor D/2\rfloor$ in the exact half-filled sector and $b = D$ in the full Hilbert space. The three branches reflect a protected-endpoint strategy, an open-boundary pair strategy, and a bulk interior-pair strategy, respectively. The matching lower bound is proved via a variational environment construction combined with Schur-complement kernel inversion and a run-length combinatorial bound on local residuals, valid for arbitrary non-contiguous preparation blocks and arbitrary single-trial joint measurements. At complete dephasing ($r=0$), we also establish the exact finite-budget minimum error $(1-q)^N/2$ ($q = 2^{1-\lceil n/b\rceil}$) for all $N \ge 1$ and arbitrary $D$, refining earlier product-sensor bounds to sector-constrained block preparations. Finally, we analyze a loop-factor restriction for depth-two pair readouts at $r=0$ and document deterministic combinatorial and numerical checks.
+\end{abstract}
+
+\section{Introduction and Prior Work}
+\label{sec:intro}
+
+A macroscopic superposition of two alternating bitstrings on a spin chain can distinguish the sign of a staggered phase in a single channel use while remaining inside a decoherence-free subspace of correlated nearest-neighbor dephasing. In near-term devices, however, preparing global entanglement across $n$ sites is costly and fragile. A natural resource question is how much trial overhead is incurred when each channel use is restricted to freshly prepared states of bounded entanglement depth $D$ (product states over disjoint blocks of at most $D$ sites), even if the receiver may adaptively reconfigure the block partition across trials and perform arbitrary joint measurements on each individual output.
+
+Several lines of work inform this question. Sekatski, W\"olk, and D\"ur~\cite{Sekatski2020,Wolk2020} analyzed distributed sensing in a two-dimensional protected subspace under correlated noise, establishing exponential suppression $2^{1-J}$ for $J$ unentangled sensor blocks as well as Bayesian estimation and event detection. Grouping sites into blocks of size at most $b$ makes their mechanism directly applicable to the complete-dephasing limit ($r=0$); accordingly, we treat the $r=0$ limit as a refined baseline (Proposition~\ref{prop:complete}) rather than a standalone phenomenon. Related studies examine spatially correlated noise engineering and Heisenberg scaling~\cite{Jeske2014}, approximate decoherence-free subspaces~\cite{Hamann2022}, multiparameter estimation under strong noise~\cite{Hamann2024}, trapped-ion demonstrations of noise-protected distributed sensing~\cite{Bate2025}, and universal metrological bounds or optimal continuous phase estimation under Markovian correlated dephasing~\cite{Kurdzialek2025,Ghosh2026}. In contrast to Refs.~\cite{Kurdzialek2025,Ghosh2026}, which bound continuous parameter estimation (quantum Fisher information) under exponentially decaying noise correlations without a preparation-depth cap, we study finite-separation binary phase-sign discrimination under bounded entanglement depth $D$ on an open chain with an exact decoherence-free subspace. Other exponential entanglement separations concern learning or sensing the noise correlations themselves~\cite{Wang2024}, whereas in our setting the channel noise distribution is identical under both hypotheses and only the sign of a deterministic phase changes.
+
+Depth-dependent metrological bounds~\cite{Toth2012} and minimum-entanglement protocols for linear functions~\cite{Ehrenberg2023} motivate the block-size constraint $D$. To obtain a matching lower bound at arbitrary finite noise $r \in (0,1]$ without appealing to quasiprobability simulation overhead~\cite{Schmitt2024} or quantum-memory learning separations~\cite{Huang2022}—neither of which restricts arbitrary adaptive receivers on a single binary test—we combine a variational environment purification~\cite{Escher2012} with an explicit local estimator on contiguous intervals. Our primary contribution is Theorem~\ref{thm:main}, which simultaneously captures open-boundary effects ($r^2/n^2$), bulk finite-noise scaling ($r^4/n$), protected-coherence scaling ($q$), exact sector parity ($b = 2\lfloor D/2\rfloor$ vs.\ $b = D$), and arbitrary non-contiguous adaptive groupings uniformly across all $r \in [0,1]$.
+
+\section{Model and Main Results}
+\label{sec:model}
+
+Let $n = 2k \ge 4$ be even. For computational basis words $x \in \{0,1\}^n$, define the staggered generator and open-chain adjacent-sum operator
+\begin{equation}
+\label{eq:g-and-B}
+g(x) = \sum_{j=1}^n (-1)^{j-1} x_j, \qquad (Bx)_j = x_j + x_{j+1} \quad (1 \le j \le n-1).
+\end{equation}
+In each trial, a fresh copy of one of two fixed channels $\mathcal{E}_\pm$ acts on an $n$-qubit input state $\rho$ by
+\begin{equation}
+\label{eq:channel}
+\bigl(\mathcal{E}_\pm(\rho)\bigr)_{xy} = \rho_{xy} \exp\!\left[\pm \frac{i\pi\bigl(g(x) - g(y)\bigr)}{2n}\right] r^{\|Bx - By\|_2^2}, \qquad r = e^{-\tau} \in [0,1],
+\end{equation}
+with the convention $0^0 = 1$. For finite $\tau > 0$, this channel arises from independent Gaussian random phases of variance $2\tau$ coupled to each edge operator $x_j + x_{j+1}$.
+
+\paragraph{Motivation for the $1/n$ normalization.}
+The factor $1/n$ in Eq.~\eqref{eq:channel} fixes the total staggered phase difference between the two alternating words $S = 1010\cdots 10$ and $T = 0101\cdots 01$ to $\pm \pi/2$, independently of $n$. This places the ideal protected superposition $(|S\rangle + |T\rangle)/\sqrt{2}$ precisely at the single-shot orthogonal distinguishability limit without phase wrapping. By contrast, a fixed per-site signal amplitude (omitting $1/n$) would allow $n$ unentangled pairs to accumulate information at rate $\Theta(n r^4)$ so that $N_*$ decreases with $n$; our normalization isolates the overhead of replacing a fixed-budget global protected probe by bounded-depth local probes.
+
+\paragraph{Resource model.}
+We compare two state-space settings: the \emph{exact half-filled sector} $\mathcal{H}_{n,k} = \operatorname{span}\{|x\rangle : |x| = k\}$ and the \emph{full Hilbert space} $(\mathbb{C}^2)^{\otimes n}$. In either setting, a valid preparation of \emph{entanglement depth at most $D$} is a convex mixture of pure product states over arbitrary disjoint subsets (blocks) of $\{1,\dots,n\}$, each of cardinality at most $D$. Across $N$ trials, the receiver may adaptively choose the next block partition, preparation state, and measurement based on all past classical outcomes. Within each trial, arbitrary joint POVMs on all $n$ output qubits are permitted, and classical postprocessing is free. However, there is no inter-trial quantum memory, no ancilla retained across channel uses, no mid-channel control, and no access to the dephasing environment. Let $N_*$ denote the minimum fixed number of trials achieving equal-prior average error probability at most $0.05$.
+
+Define the effective block size $b$, minimum block count $J$, and endpoint visibility ceiling $q$ by
+\begin{equation}
+\label{eq:b-J-q}
+b = \begin{cases}
+2\lfloor D/2\rfloor & \text{(half-filled sector)}, \\
+D & \text{(full space)},
+\end{cases}
+\qquad
+J = \left\lceil \frac{n}{b} \right\rceil,
+\qquad
+q = 2^{1-J}.
+\end{equation}
+
+\begin{theorem}[Noise-uniform trial complexity for fixed preparation depth]
+\label{thm:main}
+For any fixed preparation depth $D \ge 2$ in either the half-filled sector or the full Hilbert space, the minimum number of trials to achieve equal-prior error probability at most $0.05$ satisfies
+\begin{equation}
+\label{eq:main-bound}
+N_* = \Theta_D\!\left(\bigl(q + r^2/n^2 + r^4/n\bigr)^{-1}\right)
+= \Theta_D\!\left(\min\left\{2^{J-1},\; \frac{n^2}{r^2},\; \frac{n}{r^4}\right\}\right),
+\end{equation}
+uniformly over all even $n \ge 4$ and all $r \in [0,1]$, where $1/0 := \infty$. The implied constants depend only on $D$, not on $n$ or $r$.
+\end{theorem}
+
+\begin{remark}[Asymptotic constants and scope]
+\label{rem:constants}
+Theorem~\ref{thm:main} is an asymptotic scaling characterization for fixed $D$: the lower-bound constant extracted in Section~\ref{sec:local-lemma} contains non-tight factors (notably an $e^{15}$ diagonal inverse factor and $O_D(1)$ combinatorial prefactors) and is not intended to yield tight finite-size budgets for small $n$. Likewise, the theorem does not cover growing $D(n)$ at finite noise, periodic chains, or fixed per-site signal amplitudes.
+\end{remark}
+
+\begin{proposition}[Complete-dephasing baseline]
+\label{prop:complete}
+At complete dephasing ($r = 0$), the exact minimum equal-prior error probability after $N \ge 1$ adaptive trials is
+\begin{equation}
+\label{eq:r0-error}
+P_{\mathrm{err}}^{*}(N) = \frac{(1 - q)^N}{2},
+\end{equation}
+valid for every even $n \ge 4$ and arbitrary preparation depth $D \ge 2$ (including $D$ growing with $n$), as well as for $D = 1$ in the full space. At $D = 1$ in the half-filled sector, every admissible state is diagonal in the computational basis and $P_{\mathrm{err}}^{*}(N) = 1/2$ for all $r \in [0,1]$.
+\end{proposition}
+
+\begin{remark}[Unitary equivalence]
+Flipping every even site maps $g(x)$ to total occupation minus $k$ and maps adjacent sums $(Bx)_j$ to adjacent differences up to signs and additive constants. In that frame, the half-filled sector corresponds to equal occupation on the odd and even sublattices.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=leftplot,
+    width=0.48\textwidth,
+    height=6.0cm,
+    xlabel={Chain length $n$ (even)},
+    ylabel={Dephasing strength $\tau = -\ln r$},
+    xmin=4, xmax=64,
+    ymin=0, ymax=8.0,
+    xtick={4,16,32,48,64},
+    ytick={0,2,4,6,8},
+    grid=major,
+    grid style={dashed,gray!25},
+    title={(a) Three scaling regimes for $D=2$ ($b=2$)},
+    title style={font=\small\bfseries},
+    label style={font=\small},
+    tick label style={font=\footnotesize},
+    clip=true
+]
+% Bulk-to-boundary curve: tau = 0.5 * ln(n) for n >= 32
+\addplot[domain=32:64, samples=80, thick, blue!75!black] {0.5*ln(x)};
+% Bulk-to-protected curve: tau = (ln(2)/8)*(x-2) - 0.25*ln(x) for n in [4, 32]
+\addplot[domain=4:32, samples=80, thick, red!75!black] {0.0866434*(x-2) - 0.25*ln(x)};
+% Boundary-to-protected curve: tau = (ln(2)/4)*(x-2) - ln(x) for n in [32, 64]
+\addplot[domain=32:64, samples=80, thick, green!55!black] {0.1732868*(x-2) - ln(x)};
+
+% Triple point at n=32, tau=2.5*ln(2) = 1.7329
+\addplot[only marks, mark=*, mark size=2.3pt, black] coordinates {(32, 1.7329)};
+\node[anchor=south east, font=\scriptsize, align=center] (tp) at (axis cs:30, 2.75) {Triple point\\$(32,\, \frac{5}{2}\ln 2)$};
+\draw[->, >=stealth, thin, black!80] (tp.south east) -- (axis cs:31.5, 1.88);
+
+% Regime labels
+\node[font=\footnotesize\bfseries, red!70!black, align=center] at (axis cs:22, 6.2) {Protected\\$N_* \sim 2^{n/2-1}$};
+\node[font=\footnotesize\bfseries, green!45!black, align=center] at (axis cs:52, 3.1) {Boundary\\$N_* \sim n^2 e^{2\tau}$};
+\node[font=\footnotesize\bfseries, blue!70!black, align=center] at (axis cs:46, 0.85) {Bulk\\$N_* \sim n e^{4\tau}$};
+\end{axis}
+
+\begin{axis}[
+    name=rightplot,
+    at={(leftplot.east)},
+    anchor=west,
+    xshift=1.4cm,
+    width=0.44\textwidth,
+    height=6.0cm,
+    xlabel={Logarithmic noise slope $\alpha = \tau / \ln n$},
+    ylabel={Trial-cost exponent $\beta(\alpha)$},
+    xmin=0, xmax=1.2,
+    ymin=0.8, ymax=4.8,
+    xtick={0,0.25,0.5,0.75,1.0},
+    ytick={1,2,3,4},
+    grid=major,
+    grid style={dashed,gray!25},
+    title={(b) Exponent $N_* = \Theta_D(n^{\beta(\alpha)})$},
+    title style={font=\small\bfseries},
+    label style={font=\small},
+    tick label style={font=\footnotesize},
+]
+% Bulk branch: 1 + 4*alpha on [0, 0.5]
+\addplot[domain=0:0.5, samples=40, very thick, blue!75!black] {1 + 4*x};
+% Boundary branch: 2 + 2*alpha on [0.5, 1.2]
+\addplot[domain=0.5:1.2, samples=40, very thick, green!55!black] {2 + 2*x};
+% Dashed extensions
+\addplot[domain=0.5:0.85, samples=20, dashed, blue!45!white] {1 + 4*x};
+\addplot[domain=0:0.5, samples=20, dashed, green!45!white] {2 + 2*x};
+% Kink point
+\addplot[only marks, mark=*, mark size=2.3pt, black] coordinates {(0.5, 3.0)};
+\draw[dotted, thick, gray] (axis cs:0.5, 0.8) -- (axis cs:0.5, 3.0);
+\node[anchor=north west, font=\scriptsize, align=left] at (axis cs:0.53, 2.85) {Crossover\\$(\alpha=\frac{1}{2}, \beta=3)$};
+\node[font=\scriptsize, blue!75!black, rotate=40] at (axis cs:0.24, 2.25) {$1 + 4\alpha$ (bulk)};
+\node[font=\scriptsize, green!45!black, rotate=24] at (axis cs:0.88, 4.05) {$2 + 2\alpha$ (boundary)};
+\end{axis}
+\end{tikzpicture}
+\caption{Phase diagram of Theorem~\ref{thm:main}. (a) Crossover boundaries among the three achievable scaling regimes $\min\{2^{n/b-1}, n^2 e^{2\tau}, n e^{4\tau}\}$ for depth $D=2$ ($b=2$), meeting at the exact triple point $n=32$, $\tau = \frac{5}{2}\ln 2 \approx 1.733$ where all three expressions equal $32{,}768$. (b) Under logarithmic noise scaling $\tau = \alpha \ln n$, the polynomial exponent $\beta(\alpha)$ switches from $1 + 4\alpha$ (bulk pairs) to $2 + 2\alpha$ (boundary pair) at $\alpha = 1/2$; super-logarithmic noise $\tau = \omega(\ln n)$ enters the exponential protected regime.}
+\label{fig:phase-diagram}
+\end{figure}
+
+\section{Complete Dephasing and Achievable Strategies}
+\label{sec:achievable}
+
+\begin{proof}[Proof of Proposition~\ref{prop:complete}]
+Equality of edge sums $Bx = By$ for $x \ne y$ implies $(x_j - y_j) + (x_{j+1} - y_{j+1}) = 0$ for all $1 \le j \le n-1$, so $x - y = \pm(1,-1,1,-1,\dots)$. Hence the only distinct basis words with identical edge labels are the two alternating words $S$ and $T$. At $r = 0$, all other off-diagonal coherences vanish, so $\mathcal{E}_+(\rho)$ and $\mathcal{E}_-(\rho)$ differ solely in the $|S\rangle\langle T|$ and $|T\rangle\langle S|$ entries, with trace distance
+\begin{equation}
+\label{eq:r0-tracedist}
+\frac{1}{2}\|\mathcal{E}_+(\rho) - \mathcal{E}_-(\rho)\|_1 = 2|\rho_{ST}|.
+\end{equation}
+For a pure product state $|\psi\rangle = \bigotimes_{\gamma=1}^{m} |\psi_\gamma\rangle$ over disjoint blocks of size at most $D$, write $a_x = \langle x|\psi\rangle$. In the half-filled sector, the total occupation number has zero variance, and since variances add across product blocks, every block must have definite occupation number. Any block supporting both $S$ and $T$ must therefore contain equal numbers of odd and even sites, forcing its size to be even and at most $b = 2\lfloor D/2\rfloor$. In the full space, no parity balance is required and each block has size at most $b = D$. In either case, if both $S$ and $T$ are supported, there are at least $J = \lceil n/b\rceil$ blocks, each contributing at most $1/2$ to $|a_S a_T|$ by AM--GM. Thus $2|a_S a_T| \le 2^{1-J} = q$, and convexity extends $2|\rho_{ST}| \le q$ to arbitrary mixtures.
+
+Consequently, for any single-trial measurement, the induced outcome distributions $P_+, P_-$ have total variation distance at most $q$, so their common mass $\sum_y \min\{P_+(y), P_-(y)\}$ is at least $1 - q$. An erasure channel that reveals the true sign with probability $q$ and outputs an uninformative erasure symbol with probability $1 - q$ can therefore simulate every admissible trial conditionally on any past history: assign the erasure branch to a normalized common submeasure of mass $1 - q$ and the revealed branches to the respective residuals. Across $N$ adaptive trials, the probability of observing $N$ erasures is $(1-q)^N$, yielding $P_{\mathrm{err}}^*(N) \ge (1-q)^N/2$.
+
+For attainability, partition $\{1,\dots,n\}$ into $J$ contiguous blocks of size $b$ (except possibly the last block, which is still even in the half-filled sector since $n$ and $b$ are even). On each block, prepare the equal superposition of its two local alternating restrictions. The joint output state has $|S\rangle$ and $|T\rangle$ amplitudes both equal to $2^{-J/2}$, so projecting onto $\operatorname{span}\{|S\rangle, |T\rangle\}$ succeeds with probability $q = 2^{1-J}$ at any $r \in [0,1]$. Conditional on a hit, the relative phase $\pm \pi/2$ makes the two post-channel states orthogonal, allowing error-free identification; guessing on all erasures achieves $(1-q)^N/2$. For $q < 1$ this gives the exact $5\%$ budget $N_5 = \lceil \ln(0.1)/\ln(1-q)\rceil$, and $N_5 = 1$ for $q = 1$.
+\end{proof}
+
+\paragraph{Achievable polynomial rates (upper bound of Theorem~\ref{thm:main}).}
+The protected-endpoint protocol above achieves $N_* = O(2^{J-1})$ for all $r \in [0,1]$. Two additional depth-two strategies in the half-filled sector (hence admissible in both settings for all $D \ge 2$) achieve the remaining two rates:
+\begin{enumerate}
+\item \emph{Boundary-pair strategy ($N_* = O(n^2/r^2)$).} Prepare $(|10\rangle + |01\rangle)/\sqrt{2}$ on sites $(1,2)$ and fix sites $3,\dots,n$ deterministically to $k-1$ ones and $k-1$ zeros. The two supported words differ on only one edge sum, namely $(Bx)_2$, so coherence decays by a single factor of $r$. Measuring Pauli $Y$ on the logical pair yields a binary outcome of mean $\pm r \sin(\pi/n)$. Since $\sin(\pi/n) \ge 2/n$, Hoeffding's inequality gives $N_* = O(n^2/r^2)$.
+\item \emph{Bulk interior-pair strategy ($N_* = O(n/r^4)$).} Prepare $(|10\rangle + |01\rangle)/\sqrt{2}$ independently on $\lfloor (n-2)/4\rfloor = \Theta(n)$ non-adjacent interior pairs $(2,3), (6,7), \dots$ and fill remaining sites deterministically to half filling. Each active pair alters two disjoint edge sums, so the output factors across active pairs with individual logical-$Y$ mean $\pm r^2 \sin(\pi/n)$. Majority voting over the $\Theta(n)$ independent bits per trial achieves $N_* = O(n/r^4)$.
+\end{enumerate}
+Taking the best of the three protocols proves the upper bound of Theorem~\ref{thm:main}.
+
+\section{Environment Purification and Reduction to Local Residuals}
+\label{sec:env-reduction}
+
+We now prove the matching lower bound of Theorem~\ref{thm:main}. Revealing the classical mixture label of an input state to the receiver can only reduce the error, so it suffices to bound pure product inputs $|\psi\rangle = \bigotimes_\gamma |\psi_\gamma\rangle$ with computational-basis probability law $p_x = |a_x|^2$. Because $p$ is a product of independent categorical variables across preparation blocks, its marginal on any contiguous interval $I \subseteq \{1,\dots,n\}$ remains a product over the nonempty intersections of blocks with $I$. Moreover, any two supported words within a single block differ on at most $b$ sites (in the half-filled sector, two words of equal Hamming weight differ on an even number of sites, at most $2\lfloor D/2\rfloor = b$).
+
+Choose normalized environment vectors $\{|e_0\rangle, |e_1\rangle, |e_2\rangle\}$ with Gram matrix
+\begin{equation}
+\label{eq:R-def}
+R_{ab} = \langle e_a | e_b \rangle = r^{(a-b)^2}, \qquad a,b \in \{0,1,2\},
+\end{equation}
+which is positive definite for $r \in [0,1)$ by Bochner's theorem applied to the Gaussian characteristic function. For each word $x \in \{0,1\}^n$, set $|E_x\rangle = \bigotimes_{e=1}^{n-1} |e_{(Bx)_e}\rangle$. With $G = \sum_x g(x)|x\rangle\langle x|$ and $|\Psi\rangle = \sum_x a_x |x\rangle |E_x\rangle$, the states
+\begin{equation}
+\label{eq:purifications}
+|\Phi_\pm(H)\rangle = \exp\!\left[\pm \frac{i\pi(G - H)}{2n}\right] |\Psi\rangle
+\end{equation}
+purify $\mathcal{E}_\pm(|\psi\rangle\langle\psi|)$ for \emph{any} Hermitian operator $H$ acting solely on the environment, because $G$ and $H$ commute~\cite{Escher2012}. (Here $H$ is purely a mathematical proof device, not an experimental resource.) By Uhlmann's theorem and Cauchy--Schwarz on each POVM element, the squared classical Hellinger distance of any measurement outcome distributions $P_+, P_-$ obeys
+\begin{equation}
+\label{eq:hellinger-variational}
+\Hcl^2(P_+, P_-) := 1 - \sum_y \sqrt{P_+(y) P_-(y)}
+\le 1 - \operatorname{Re}\langle \Phi_-(H) | \Phi_+(H) \rangle
+\le \frac{\pi^2}{2n^2} \sum_x p_x \bigl\|\bigl(g(x) - H\bigr)|E_x\rangle\bigr\|_2^2,
+\end{equation}
+using $1 - \cos u \le u^2/2$.
+
+\paragraph{Weak-noise regime ($r > 1/2$).}
+Choosing the scalar shift $H = \E[g(x)] I$ makes the right-hand side of Eq.~\eqref{eq:hellinger-variational} equal to $\frac{\pi^2}{2n^2}\operatorname{Var}(g)$. Each preparation block of size $l \le D$ has generator range at most $l$ and hence variance at most $l^2/4$. Summing over independent blocks yields $\operatorname{Var}(g) \le Dn/4$, so $\Hcl^2 \le \frac{\pi^2 D}{8n} = O_D(r^4/n)$ whenever $r > 1/2$. Throughout the remainder of the proof we assume $0 \le r \le 1/2$.
+
+\section{Local Estimator Lemma and Combinatorial Analysis}
+\label{sec:local-lemma}
+
+Fix a contiguous interval $I \subseteq \{1,\dots,n\}$ of length $m \ge 2$, with local generator $g_I(x) = \sum_{j\in I}(-1)^{j-1} x_j$ and internal edge vectors $|E_{x,I}\rangle = \bigotimes_{e \in E(I)} |e_{(Bx)_e}\rangle$ over the $m-1$ edges inside $I$.
+
+\begin{lemma}[Local estimator bound]
+\label{lem:local}
+Let $0 \le r \le 1/2$ and $m \ge 2$ satisfy $m r^2 \le 3$. For any valid depth-$D$ product marginal $p$ on $I$, there exists a Hermitian operator $H_I$ acting only on the $m-1$ internal edge registers of $I$ such that $\E[\langle E_{x,I}|(g_I(x)-H_I)|E_{x,I}\rangle] = 0$ and
+\begin{equation}
+\label{eq:local-mse}
+\E\bigl\|\bigl(g_I(x) - H_I\bigr)|E_{x,I}\rangle\bigr\|_2^2 \le C_D \bigl(r^2 + m r^4 + m^2 2^{-m/b}\bigr),
+\end{equation}
+where $C_D$ depends only on $D$.
+\end{lemma}
+
+We prove Lemma~\ref{lem:local} in three explicit steps: representative merging, Schur-complement kernel inversion (Lemma~\ref{lem:Rinv}), and nine-symbol run-length counting (Lemma~\ref{lem:counting}).
+
+\paragraph{Step 1: Representative merging and estimator construction.}
+On the interval $I$, the only distinct local words sharing the same internal edge vector $B_I x$ are the two alternating words $S_I, T_I$. Keep the more probable of $\{S_I, T_I\}$ as the representative of their common edge label and merge their probabilities. If both have positive mass, the smaller probability is at most $\sqrt{p_{S_I} p_{T_I}} \le 2^{-m/b}$, because $S_I$ and $T_I$ disagree at all $m$ sites, requiring opposite outcomes in at least $m/b$ independent block intersections (each contributing geometric mean at most $1/2$). Let $\mathcal{R}$ denote the set of positive-mass representatives, $P_x$ the merged weight of $x \in \mathcal{R}$ (so $P_x \le 2 p_x$), and $f_x = g_I(x)$. Replacing $g_I(x)$ by $f_{\mathrm{rep}(x)}$ incurs mean-square error at most $m^2 2^{-m/b}$. By $\|u+v\|_2^2 \le 2(\|u\|_2^2 + \|v\|_2^2)$, it suffices to bound the merged residual on $\mathcal{R}$.
+
+Let $V$ be the matrix with columns $\{|E_{x,I}\rangle : x \in \mathcal{R}\}$ and $K = V^* V$. Since representatives have distinct edge labels and $R > 0$ for $r < 1$, $K$ is strictly positive definite (and $K = I$ at $r=0$). Define
+\begin{equation}
+\label{eq:HI-def}
+C_{yx} = K_{yx}\frac{P_y f_y + P_x f_x}{P_y + P_x}, \qquad H_I^{(0)} = V K^{-1} C K^{-1} V^*.
+\end{equation}
+Then $H_I^{(0)}$ is Hermitian and $V^* H_I^{(0)} V = C$. For each $x \in \mathcal{R}$, the residual $(f_x - H_I^{(0)})|E_{x,I}\rangle$ lies in $\operatorname{range}(V)$ and satisfies
+\begin{equation}
+\label{eq:residual-quad}
+\bigl\|\bigl(f_x - H_I^{(0)}\bigr)|E_{x,I}\rangle\bigr\|_2^2 = d_x^* K^{-1} d_x, \qquad
+d_x(y) = K_{yx}(f_x - f_y)\frac{P_y}{P_y + P_x}.
+\end{equation}
+Finally, subtracting the scalar mean residual $c_0 = \E[\langle E_{x,I}|(g_I(x)-H_I^{(0)})|E_{x,I}\rangle]$ defines $H_I = H_I^{(0)} + c_0 I$, which enforces zero mean residual and cannot increase the total mean-square error.
+
+\begin{lemma}[Kernel inverse and Schur-complement bound]
+\label{lem:Rinv}
+For $r \in [0, 1/2]$, the inverse of the $3\times 3$ matrix $R$ in Eq.~\eqref{eq:R-def} has exact entries
+\begin{equation}
+\label{eq:Rinv-exact}
+(R^{-1})_{00} = (R^{-1})_{22} = \frac{1}{(1-r^2)(1-r^4)}, \qquad
+(R^{-1})_{11} = \frac{1+r^4}{(1-r^2)^2},
+\end{equation}
+\begin{equation}
+\label{eq:Rinv-off}
+(R^{-1})_{01} = (R^{-1})_{12} = -\frac{r}{(1-r^2)^2}, \qquad
+(R^{-1})_{02} = \frac{r^2}{(1-r^2)(1-r^4)},
+\end{equation}
+which obey $0 < (R^{-1})_{aa} \le e^{5r^2}$ and $|(R^{-1})_{ab}| \le 2r$ for $a \ne b$ on $[0, 1/2]$. Moreover, $K^{-1} \preceq \bigl((R^{-1})^{\otimes(m-1)}\bigr)_{\mathcal{R},\mathcal{R}}$ in Loewner order.
+\end{lemma}
+
+\begin{proof}
+Equations~\eqref{eq:Rinv-exact}--\eqref{eq:Rinv-off} follow by direct matrix inversion of $R$. On $r \in [0,1/2]$, $(1-r^2)^{-2} \le 16/9 < 2$, giving $|(R^{-1})_{01}| < 2r$ and $|(R^{-1})_{02}| \le \frac{16}{15}r^2 < 2r$; similarly, $\max\{(R^{-1})_{00}, (R^{-1})_{11}\} = (1+r^4)/(1-r^2)^2 \le e^{5r^2}$ (verified identically at $r=0$ and monotonically up to $r=1/2$, where $17/9 \approx 1.889 < e^{5/4} \approx 3.490$). Since $K$ is a principal submatrix of the positive-definite tensor Gram matrix $G_{\mathrm{full}} = R^{\otimes(m-1)}$, the Schur-complement identity gives $\bigl((G_{\mathrm{full}}^{-1})_{\mathcal{R},\mathcal{R}}\bigr)^{-1} = K - B C^{-1} B^* \preceq K$. Operator monotonicity of matrix inversion on positive-definite matrices yields $K^{-1} \preceq (G_{\mathrm{full}}^{-1})_{\mathcal{R},\mathcal{R}} = \bigl((R^{-1})^{\otimes(m-1)}\bigr)_{\mathcal{R},\mathcal{R}}$.
+\end{proof}
+
+Applying Lemma~\ref{lem:Rinv} to Eq.~\eqref{eq:residual-quad} before taking absolute values yields
+\begin{equation}
+\label{eq:merged-sum}
+\sum_{x\in\mathcal{R}} P_x\, d_x^* K^{-1} d_x
+\le \sum_{x,y,u\in\mathcal{R}} P_x |f_x - f_y|\,|f_x - f_u|\,\frac{P_y}{P_x+P_y}\frac{P_u}{P_x+P_u}\, K_{yx} K_{ux} \bigl|(R^{-1})^{\otimes(m-1)}_{B_I y, B_I u}\bigr|.
+\end{equation}
+
+\paragraph{Step 2: Weight bound by translation pairing.}
+Re-index the triple $(x,y,u)$ by $(x, z, w)$ where $z = x - y \in \{-1,0,1\}^m$ and $w = x - u \in \{-1,0,1\}^m$, and let $L_z = |\{j \in I : z_j \ne 0\}|$ and $L_w = |\{j \in I : w_j \ne 0\}|$. For any fixed $z$,
+\begin{equation}
+\label{eq:weight-bound}
+\sum_{x:\, x-z \in \mathcal{R}} P_x \left(\frac{P_{x-z}}{P_x + P_{x-z}}\right)^2
+\le \sum_{x:\, x-z \in \mathcal{R}} \sqrt{P_x P_{x-z}}
+\le 2 \sum_{x} \sqrt{p_x p_{x-z}}
+\le 2 \cdot 2^{-L_z/b}.
+\end{equation}
+The second inequality unmerges using $P_x \le 2 p_x$. For the third inequality, on every block intersection where $z$ is nonzero, the map $x \mapsto x - z$ injectively pairs disjoint subsets of local words (since any site with $z_j = +1$ forces $x_j = 1$ and $(x-z)_j = 0$, and vice versa). By Cauchy--Schwarz, the geometric-mean sum over disjoint subsets of probabilities is at most $1/2$. At least $L_z/b$ independent block intersections are changed by $z$, while unchanged blocks sum to $1$. Applying Cauchy--Schwarz over $x$ to the two fractions in Eq.~\eqref{eq:merged-sum} therefore bounds the $x$-sum for fixed $(z,w)$ by $2 \cdot 2^{-(L_z + L_w)/(2b)}$.
+
+\paragraph{Step 3: Nine-symbol run-length counting.}
+For $j \in I$, define the nine-symbol word $s_j = (-1)^j (z_j, w_j) \in \{-1,0,1\}^2$, let $M$ count nonzero sites $s_j \ne (0,0)$, and let $d$ count adjacent changes $s_j \ne s_{j+1}$ ($1 \le j \le m-1$). Note that $L_z + L_w \ge M$, and $|f_x - f_y|\,|f_x - f_u| \le L_z L_w \le M^2$. Moreover, at each edge $e = (j, j+1)$,
+\[
+(B_I z)_e = (-1)^j\bigl((-1)^j z_j - (-1)^{j+1} z_{j+1}\bigr), \qquad
+(B_I w)_e = (-1)^j\bigl((-1)^j w_j - (-1)^{j+1} w_{j+1}\bigr),
+\]
+so $s_j \ne s_{j+1}$ if and only if at least one of $(B_I z)_e, (B_I w)_e$ is nonzero. On every edge where $(B_I y)_e = (B_I u)_e$, the factor from Lemma~\ref{lem:Rinv} is a diagonal entry $\le e^{5r^2}$, whose product over all $m-1$ edges is at most $e^{5(m-1)r^2} \le e^{15}$ since $mr^2 \le 3$. At each change ($s_j \ne s_{j+1}$):
+\begin{itemize}
+\item If $(B_I z)_e = (B_I w)_e \ne 0$, then $K_{yx} K_{ux}$ supplies at least $r^2 \le 2r^2$ (while the diagonal $R^{-1}$ entry is already absorbed into $e^{15}$).
+\item If $(B_I z)_e \ne (B_I w)_e$, then $(B_I y)_e \ne (B_I u)_e$, so $(R^{-1})_{(B_I y)_e, (B_I u)_e}$ supplies an off-diagonal factor $\le 2r$ while $K_{yx} K_{ux}$ supplies at least $r$, giving product $\le 2r^2$.
+\end{itemize}
+Finally, constant words ($d = 0$) contribute zero: $s \equiv (0,0)$ gives $f_x - f_y = 0$, while a constant nonzero word implies $B_I z = 0$ or $B_I w = 0$ on a nonzero difference, which is impossible among distinct representatives in $\mathcal{R}$. Putting $t = 2r^2$, Eq.~\eqref{eq:merged-sum} is bounded by
+\begin{equation}
+\label{eq:nine-symbol-sum}
+\sum_{x\in\mathcal{R}} P_x\, d_x^* K^{-1} d_x
+\le 2 e^{15} \sum_{s:\, d(s) \ge 1} M(s)^2\, 2^{-M(s)/(2b)}\, t^{d(s)}, \qquad m t \le 6.
+\end{equation}
+
+\begin{lemma}[Nine-symbol run-length bound]
+\label{lem:counting}
+Let $a = 2^{-1/(4b)} \in (0,1)$ and define the depth-dependent cutoff
+\begin{equation}
+\label{eq:t0-def}
+t_0(D) := \frac{1 - a}{14 a} > 0.
+\end{equation}
+For all $0 \le t \le t_0(D)$ and $m \ge 2$ with $m t \le 6$, the sum in Eq.~\eqref{eq:nine-symbol-sum} is $O_D(t + m t^2)$. For $t > t_0(D)$ with $m t \le 6$, the trivial estimator $H_I = 0$ achieves $\E\|g_I(x)|E_{x,I}\rangle\|_2^2 \le m^2 = O_D(r^2)$.
+\end{lemma}
+
+\begin{proof}
+First suppose $t > t_0(D)$. Since $m t \le 6$, we have $m \le 6/t_0(D) = O_D(1)$, so taking $H_I = 0$ gives $\E\|g_I(x)|E_{x,I}\rangle\|_2^2 \le m^2 \le 36/t_0(D)^2 = O_D(1) = O_D(r^2)$ because $r^2 = t/2 > t_0(D)/2$.
+
+Now suppose $0 \le t \le t_0(D)$. By calculus, $\max_{M \ge 1} M^2 2^{-M/(4b)} = \bigl(8b/(e\ln 2)\bigr)^2 =: A_D$, so $M^2 2^{-M/(2b)} \le A_D a^M$. By Eq.~\eqref{eq:t0-def}, $a(1 + 7t) \le \frac{1+a}{2} < 1$. Consider any maximal contiguous run of nonzero symbols of length $l \ge 1$: its first letter has $8$ choices, and each of the remaining $l-1$ letters either repeats the previous symbol (weight $1$) or switches to one of the other $7$ nonzero symbols (weight $7t$). Summing over $l \ge 1$ gives the single-run weight
+\[
+W := \sum_{l=1}^{\infty} 8 a^l (1 + 7t)^{l-1} = \frac{8a}{1 - a(1 + 7t)} \le \frac{16a}{1 - a} = O_D(1).
+\]
+Split words with $d \ge 1$ into two classes:
+\begin{enumerate}
+\item \emph{Words containing at least one zero.} Each interior nonzero run enters from and exits to zero (costing $t^2$), whereas an optional run touching the left or right boundary incurs one zero transition (costing $t$). Allowing up to $m^j / j!$ unordered start positions for $j$ interior runs (relaxing non-overlap) and subtracting the excluded all-zero word yields at most
+\[
+(1 + W t)^2 \sum_{j=0}^{\infty} \frac{(m W t^2)^j}{j!} - 1 = (1 + W t)^2 e^{W m t^2} - 1 = O_D(t + m t^2),
+\]
+since $m t^2 = (m t) t \le 6 t_0(D) = O_D(1)$.
+\item \emph{All-nonzero nonconstant words ($M = m$, $d \ge 1$).} Subtracting the $8$ constant nonzero words gives weight
+\[
+8 a^m \bigl[(1 + 7t)^{m-1} - 1\bigr]
+\le 56(m-1) t\, a \bigl[a(1+7t)\bigr]^{m-1}
+\le 56 a (m-1)\left(\frac{1+a}{2}\right)^{m-1} t = O_D(t),
+\]
+because $(m-1)\bigl(\frac{1+a}{2}\bigr)^{m-1}$ is uniformly bounded for all $m \ge 2$.
+\end{enumerate}
+Multiplying by $2 e^{15} A_D$ completes the proof of Lemma~\ref{lem:counting} and hence Lemma~\ref{lem:local}.
+\end{proof}
+
+\section{Interval Aggregation and Adaptive Lower Bound}
+\label{sec:aggregation}
+
+Partition $\{1,\dots,n\}$ into contiguous intervals $\{I_\alpha\}$ and set $H = \sum_\alpha H_{I_\alpha}$, acting as the identity on all edge registers outside $I_\alpha$ (including the inter-interval boundary edges). Because the edge states $|E_x\rangle$ factor across disjoint edge sets conditional on $x$, writing $b_\alpha(x) = \langle E_{x,I_\alpha}|(g_{I_\alpha}(x) - H_{I_\alpha})|E_{x,I_\alpha}\rangle$ and $v_\alpha(x) = \|(g_{I_\alpha}(x) - H_{I_\alpha})|E_{x,I_\alpha}\rangle\|_2^2 - b_\alpha(x)^2$ gives the exact decomposition
+\begin{equation}
+\label{eq:agg-exact}
+\E\bigl\|\bigl(g(x) - H\bigr)|E_x\rangle\bigr\|_2^2 = \sum_\alpha \E[v_\alpha] + \E\!\left[\left(\sum_\alpha b_\alpha\right)^2\right].
+\end{equation}
+Each centered variable $b_\alpha$ is a function of the independent block variables touching $I_\alpha$. Choosing an orthonormal basis for each block's $L^2$ probability space whose first element is the constant function $1$ and expanding $b_\alpha$ in the tensor-product basis, every nonzero coefficient corresponds to a nonempty subset of active blocks. Pick one active block per coefficient; since any preparation block has cardinality at most $D$, it intersects at most $D$ intervals. By Parseval's identity and Cauchy--Schwarz,
+\begin{equation}
+\label{eq:D-factor}
+\E\!\left[\left(\sum_\alpha b_\alpha\right)^2\right] \le D \sum_\alpha \E[b_\alpha^2],
+\end{equation}
+and hence $\E\|(g(x)-H)|E_x\rangle\|_2^2 \le D \sum_\alpha \E\|(g_{I_\alpha}(x)-H_{I_\alpha})|E_{x,I_\alpha}\rangle\|_2^2$. Notice that no spatial locality of the preparation blocks is required—only their cardinality bound $D$. (At $D=2$, the factor $D=2$ in Eq.~\eqref{eq:D-factor} is sharp: for balanced pairs $(1,4),(2,3)$ and intervals $(1,2),(3,4)$, choosing representative $01$ for both local collisions makes $b_1 = b_2$ identically with variance $3/4$.)
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+We already handled $r > 1/2$ in Section~\ref{sec:env-reduction}. For $0 \le r \le 1/2$:
+\begin{itemize}
+\item If $n r^2 \le 1$, use the single interval $I = \{1,\dots,n\}$ ($m = n$). Lemma~\ref{lem:local} yields total error $O_D(r^2 + n r^4 + n^2 2^{-n/b})$. Since $2^{-n/b} \le q = 2^{1-\lceil n/b\rceil}$, Eq.~\eqref{eq:hellinger-variational} gives $\Hcl^2 \le C'_D(q + r^2/n^2 + r^4/n)$.
+\item If $n r^2 > 1$, set $L = \lfloor r^{-2} \rfloor \ge 4$. Because $n > r^{-2} \ge L$, we can partition $\{1,\dots,n\}$ into $\lfloor n/L \rfloor \ge 1$ intervals of length $L$, appending any remainder to the final interval. Every interval then has length $m \in [L, 2L-1]$, so $m r^2 < 2 \le 3$. There are $O(n r^2)$ intervals, and each contributes $O_D(r^2 + m r^4 + m^2 2^{-m/b}) = O_D(r^2)$ since $m^2 2^{-m/b} = O_D(1/m) = O_D(r^2)$ for fixed $D$. Summing over intervals via Eq.~\eqref{eq:D-factor} gives total mean-square error $O_D(n r^4)$, and Eq.~\eqref{eq:hellinger-variational} yields $\Hcl^2 \le C'_D r^4/n$.
+\end{itemize}
+Combining all regimes, every admissible single trial satisfies $\Hcl^2(P_+, P_-) \le \epsilon := C''_D(q + r^2/n^2 + r^4/n)$. For $\epsilon < 1/2$, let $P_\pm^{(N)}$ denote the joint distributions of the full adaptive measurement transcript $(Y_1,\dots,Y_N)$. Conditioning on each realized prefix $y_{<t}$ and applying the single-trial bound inductively gives
+\[
+\sum_{y_1,\dots,y_N} \sqrt{P_+^{(N)}(y_1,\dots,y_N)\, P_-^{(N)}(y_1,\dots,y_N)} \ge (1 - \epsilon)^N.
+\]
+By the Fuchs--van de Graaf relation, total variation distance is at most $\sqrt{1 - (1-\epsilon)^{2N}}$, which must reach at least $0.9$ for average error at most $0.05$. Therefore $N_* = \Omega(1/\epsilon)$. When $\epsilon \ge 1/2$, $N_* \ge 1 = \Omega(1/\epsilon)$ trivially.
+\end{proof}
+
+As illustrated in Figure~\ref{fig:phase-diagram}(b), under logarithmic noise scaling $\tau = \alpha \ln n$ ($\alpha > 0$), Theorem~\ref{thm:main} yields a piecewise-linear polynomial exponent $N_* = \Theta_D(n^{\beta(\alpha)})$ with $\beta(\alpha) = 1 + 4\alpha$ for $\alpha \le 1/2$ and $\beta(\alpha) = 2 + 2\alpha$ for $\alpha \ge 1/2$. Exponential growth in $n$ requires $\tau = \omega(\ln n)$.
+
+\section{Depth-Two Pair Readouts under Component-Separable Measurements}
+\label{sec:loops}
+
+In Theorem~\ref{thm:main}, arbitrary joint measurements are allowed on each $n$-qubit output. We briefly record an exact structural refinement at $r = 0$ when both preparation and readout are constrained to bipartite matchings. Work in the half-filled sector with $D = 2$, fix an input matching $M_{\mathrm{in}}$ pairing odd and even sites, and consider a second bipartite matching $M_{\mathrm{out}}$. Let $c \in \{1,\dots,k\}$ be the number of connected components (loops, counting shared edges as 2-cycles) of $M_{\mathrm{in}} \cup M_{\mathrm{out}}$, and restrict output POVM effects to be separable across those $c$ components. Set $q = 2^{1-k}$, $v = 2^{1-c}$, and $h = q/v = 2^{c-k}$.
+
+\begin{proposition}[Loop-factor dominance at $r=0$]
+\label{prop:loops}
+At complete dephasing ($r = 0$), a single-trial experiment that outputs an erasure with probability $1 - h$ and otherwise outputs a binary bit of mean $\pm v$ statistically dominates every component-separable measurement on inputs from $M_{\mathrm{in}}$, and is attained by balanced pair inputs followed by dual-rail readout on $M_{\mathrm{out}}$. Consequently, uniformly over all $k \ge 2$ and $1 \le c \le k$, the minimum $5\%$ trial budget satisfies
+\begin{equation}
+\label{eq:loop-cost}
+N_* = \Theta\!\left(\frac{1}{h v^2}\right) = \Theta\!\left(2^{k + c - 2}\right).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Write the outcome probabilities of a component-separable POVM as $m_y \pm b_y$. On the product input support, each component has two local alternating restrictions. For any pure product input and product effect across components, the magnitude of the endpoint off-diagonal element on each component is bounded by the geometric mean of the two endpoint diagonals, which by AM--GM is at most half the component's diagonal trace. Multiplying across $c$ components and summing over separable decompositions gives $|b_y| \le 2^{1-c} m_y = v m_y$. Positivity and completeness also imply $\sum_y |b_y| \le 2|a_S a_T| \le q = h v$. Mapping the $\pm 1$ bit outcomes of the dominating experiment to outcome $y$ with subprobabilities $2(\pm b_y)_+ / (h v)$ and assigning leftover probability and erasures via the normalized residual $m_y - |b_y|/v$ simulates the POVM conditionally on every history.
+
+Conversely, preparing balanced pairs on $M_{\mathrm{in}}$, testing single occupation on each edge of $M_{\mathrm{out}}$, and measuring in the balanced dual-rail basis (with a $\pi/2$ phase shift on one rail) accepts $2^c$ of the $2^k$ input words (hit probability $h = 2^{c-k}$), with only the two global alternating words interfering and yielding conditional contrast $2/2^c = v$. The resulting squared Hellinger loss per trial is $h(1 - \sqrt{1 - v^2})$. Since $v^2/2 \le 1 - \sqrt{1 - v^2} \le v^2$ holds uniformly for all $v \in (0,1]$, Eq.~\eqref{eq:loop-cost} follows uniformly for all $k$ and $c$.
+\end{proof}
+
+\begin{remark}[Finite-noise caveat]
+At $c = 1$ (a single Hamiltonian loop, e.g., shifted pairs), the component-separable restriction vanishes and the hit test isolates the protected endpoints at any $r \in [0,1]$. However, at finite noise ($r > 0$), this shifted readout discards all bulk and boundary coherence outside the endpoints and is generally suboptimal when $r$ is close to $1$ (where unshifted pair readouts achieve strictly lower error).
+\end{remark}
+
+\section{Deterministic Numerical Verification}
+\label{sec:numerics}
+
+All quantitative checks reported below are reproduced deterministically by the companion script \texttt{test\_k.py} (Python~3, NumPy, exact rational arithmetic via \texttt{fractions.Fraction}):
+
+\begin{table}[t]
+\centering
+\caption{Exact $5\%$ trial budgets $N_5$ at complete dephasing ($r=0$) for $n=24$ sites from Proposition~\ref{prop:complete} (\texttt{budget24.csv}). At odd depth $D$, the half-filled sector constraint forces even effective block size $b = D-1$, strictly separating the two settings.}
+\label{tab:budget24}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Depth $D$ & Half-filled $b$ & Half-filled $N_5$ & Full-space $b$ & Full-space $N_5$ \\
+\midrule
+2 & 2 & 4,715 & 2 & 4,715 \\
+3 & 2 & 4,715 & 3 & 294 \\
+4 & 4 & 73 & 4 & 73 \\
+5 & 4 & 73 & 5 & 36 \\
+6 & 6 & 18 & 6 & 18 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}
+\item \emph{Exact partition enumeration (\texttt{partition.csv}, \texttt{budget24.csv}).} All set partitions for $n \in \{4,6,8,10\}$ and all $1 \le D \le n$ were enumerated exhaustively in both the half-filled and full-space settings, confirming that the minimum compatible block count equals $J = \lceil n/b\rceil$ in every case. Table~\ref{tab:budget24} lists the exact $5\%$ trial budgets at $n = 24$ for $D \in \{2,\dots,6\}$.
+\item \emph{Exact rational verification of nine-symbol counting (\texttt{walk.csv}).} For $m \in \{1,\dots,5\}$ at rational parameters $a = 7/8$, $t = 1/7$, direct enumeration of all $9^m$ words matches the exact two-state recurrence identically.
+\item \emph{Variational inequality stress tests (\texttt{stress.csv}).} Across $n \in \{6,8,10\}$, $D \in \{3,4,5\}$, both sectors, and $r \in \{0, 0.2, 0.5, 0.78\}$ (1,008 random sparse product laws total), we explicitly constructed $H_I$ via symmetric square roots of $K$ and verified the zero-mean condition, the aggregation factor $\E[(\sum b_\alpha)^2] \le D \sum \E[b_\alpha^2]$, the quantum Fisher inequality $F_Q/4 \le \text{MSE}$, and the Hellinger bound up to floating-point tolerance ($< 10^{-7}$).
+\item \emph{Loop-factor verification (\texttt{loops.csv}).} For $k \in \{2,\dots,6\}$ (872 bipartite permutations total), exact enumeration of dual-rail hit subspaces confirmed hit probability $2^{c-k}$ and conditional contrast $2^{1-c}$ in every case.
+\end{enumerate}
+
+\section{Discussion}
+\label{sec:discussion}
+
+Theorem~\ref{thm:main} isolates the exact asymptotic trade-off between preparation entanglement depth $D$ and sample complexity in a binary phase-sign test under correlated nearest-neighbor dephasing. Open directions include tightening the $D$-dependent prefactor $C_D$ to obtain non-asymptotic finite-$n$ lower bounds, extending the uniform finite-noise analysis to growing depth $D(n)$, and incorporating gate-noise and readout-error overheads alongside preparation depth.
+
+\begin{thebibliography}{15}
+
+\bibitem{Sekatski2020}
+P.~Sekatski, S.~W\"olk, and W.~D\"ur,
+``Optimal distributed sensing in noisy environments,''
+\textit{Phys.\ Rev.\ Research} \textbf{2}, 023052 (2020),
+\href{https://arxiv.org/abs/1905.06765}{arXiv:1905.06765}.
+
+\bibitem{Jeske2014}
+J.~Jeske, J.~H.~Cole, and S.~F.~Huelga,
+``Quantum metrology in the presence of spatially correlated noise: Restoring Heisenberg scaling,''
+\textit{New J.\ Phys.} \textbf{16}, 073039 (2014),
+\href{https://arxiv.org/abs/1307.6301}{arXiv:1307.6301}.
+
+\bibitem{Hamann2022}
+A.~Hamann, P.~Sekatski, and W.~D\"ur,
+``Approximate decoherence free subspaces for distributed sensing,''
+\textit{Quantum Sci.\ Technol.} \textbf{7}, 025003 (2022),
+\href{https://arxiv.org/abs/2106.13828}{arXiv:2106.13828}.
+
+\bibitem{Wang2024}
+Y.-X.~Wang \textit{et al.},
+``Exponential entanglement advantage in sensing correlated noise,''
+\href{https://arxiv.org/abs/2410.05878}{arXiv:2410.05878} (2024).
+
+\bibitem{Toth2012}
+G.~T\'oth,
+``Multipartite entanglement and high-precision metrology,''
+\textit{Phys.\ Rev.\ A} \textbf{85}, 022322 (2012),
+\href{https://arxiv.org/abs/1006.4368}{arXiv:1006.4368}.
+
+\bibitem{Ehrenberg2023}
+A.~Ehrenberg, J.~Bringewatt, and A.~V.~Gorshkov,
+``Minimum-entanglement protocols for function estimation,''
+\textit{Phys.\ Rev.\ Research} \textbf{5}, 033228 (2023),
+\href{https://arxiv.org/abs/2110.07613}{arXiv:2110.07613}.
+
+\bibitem{Escher2012}
+B.~M.~Escher, L.~Davidovich, N.~Zagury, and R.~L.~de~Matos~Filho,
+``Quantum metrological limits via a variational approach,''
+\textit{Phys.\ Rev.\ Lett.} \textbf{109}, 190404 (2012),
+\href{https://arxiv.org/abs/1207.3307}{arXiv:1207.3307}.
+
+\bibitem{Schmitt2024}
+L.~Schmitt, C.~Piveteau, and D.~Sutter,
+``Cutting circuits with multiple two-qubit unitaries,''
+\textit{PRX Quantum} \textbf{5}, 040308 (2024),
+\href{https://arxiv.org/abs/2312.11638}{arXiv:2312.11638}.
+
+\bibitem{Huang2022}
+H.-Y.~Huang \textit{et al.},
+``Quantum advantage in learning from experiments,''
+\textit{Science} \textbf{376}, 1182--1186 (2022),
+\href{https://arxiv.org/abs/2112.00778}{arXiv:2112.00778}.
+
+\bibitem{Tang2011}
+Y.~Tang and A.~W.~Sandvik,
+``Method to characterize spinons as emergent elementary particles,''
+\textit{Phys.\ Rev.\ Lett.} \textbf{107}, 157201 (2011),
+\href{https://arxiv.org/abs/1107.1439}{arXiv:1107.1439}.
+
+\bibitem{Hamann2024}
+A.~Hamann, P.~Sekatski, and W.~D\"ur,
+``Optimal distributed multiparameter estimation in noisy environments,''
+\textit{Phys.\ Rev.\ A} \textbf{109}, 022611 (2024),
+\href{https://arxiv.org/abs/2306.01077}{arXiv:2306.01077}.
+
+\bibitem{Bate2025}
+J.~Bate \textit{et al.},
+``Experimental distributed quantum sensing in a noisy environment,''
+\href{https://arxiv.org/abs/2501.08940}{arXiv:2501.08940} (2025).
+
+\bibitem{Wolk2020}
+S.~W\"olk, P.~Sekatski, and W.~D\"ur,
+``Noisy distributed sensing in the Bayesian regime,''
+\textit{Quantum Sci.\ Technol.} \textbf{5}, 045003 (2020),
+\href{https://doi.org/10.1088/2058-9565/ab9ba5}{doi:10.1088/2058-9565/ab9ba5}.
+
+\bibitem{Kurdzialek2025}
+S.~Kurdzia{\l}ek, F.~Albarelli, and R.~Demkowicz-Dobrza\'nski,
+``Universal bounds for quantum metrology in the presence of correlated noise,''
+\textit{Phys.\ Rev.\ Lett.} (2025),
+\href{https://doi.org/10.1103/jy3v-wkcb}{doi:10.1103/jy3v-wkcb}.
+
+\bibitem{Ghosh2026}
+S.~Ghosh, A.~Kobus, S.~Kurdzia{\l}ek, and R.~Demkowicz-Dobrza\'nski,
+``Optimal phase estimation in the presence of correlated dephasing,''
+\textit{Quantum} (2026),
+\href{https://doi.org/10.22331/q-2026-10-28-2251}{doi:10.22331/q-2026-10-28-2251},
+\href{https://arxiv.org/abs/2511.07211}{arXiv:2511.07211}.
+
+\end{thebibliography}
+
+\end{document}

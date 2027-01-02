@@ -1,6 +1,6 @@
-# memory-flag-readout · 能预测量子存储是否成功的标记，何时值得使用？
+# 56D · 能预测量子存储是否成功的标记，何时值得使用？
 
-[中文稿](memory-flag-readout_V2_zh.pdf) · [English](memory-flag-readout_V2_en.pdf) · [中文源码](memory-flag-readout_V2_zh.tex) · [English source](memory-flag-readout_V2_en.tex) · [返回](../README.md)
+[中文稿](56D_V2_zh.pdf) · [English](56D_V2_en.pdf) · [中文源码](56D_V2_zh.tex) · [English source](56D_V2_en.tex) · [返回](../README.md)
 
 一个量子比特沿 X 或 Z 轴编码正负号。接收者先选测量方式，可保留经典记录和最多一个剩余量子比特。存储后才获知编码轴和设备标记。每次都要猜正负号，包括存储失败的情形。
 
@@ -13,6 +13,6 @@
 
 ## Reproduce
 
-Run python3 test.py from the repository root. To print all nine policies and the power calculation, run python3 memory-flag-readout/verify.py and compare with [checks.txt](checks.txt). No packages or data downloads are needed.
+Run python3 test.py from the repository root. To print all nine policies and the power calculation, run python3 56D/verify.py and compare with [checks.txt](checks.txt). No packages or data downloads are needed.
 
 The script enumerates nine policy pairs, tests fixed reporting laws over a survival grid, and compares 1,000 generated cases against exhaustive binary action choices. It also checks the rising boundary at 201 points. The numerical checks share the disk reduction in the paper. They cannot independently prove the reduction from arbitrary instruments. The two V2 manuscripts use XeLaTeX with TikZ and, for Chinese, ctex and Fandol.

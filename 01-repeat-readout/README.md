@@ -1,4 +1,4 @@
-# repeated-displacement-readout · 能否对同一个未知位移重复测量？
+# 56B · 能否对同一个未知位移重复测量？
 
 [英文研究稿](repeat_readout_boundaries_v2.pdf) · [TeX](repeat_readout_boundaries_v2.tex) · [预算明细](results/audit.csv) · [返回](../README.md)
 
